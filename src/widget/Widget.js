@@ -420,7 +420,7 @@ Object.assign( Widget.prototype, {
             }
 
             this.style.backgroundImage = ( isFullscreen ) 
-                ? 'url("' + DataImage.FullscreenLeave + '")' 
+                ? 'url("' + DataImage.FullscreenLeave + '")'
                 : 'url("' + DataImage.FullscreenEnter + '")';
 
         }
@@ -432,7 +432,7 @@ Object.assign( Widget.prototype, {
                 isFullscreen = !isFullscreen; 
 
                 item.style.backgroundImage = ( isFullscreen ) 
-                    ? 'url("' + DataImage.FullscreenLeave + '")' 
+                    ? 'url("' + DataImage.FullscreenLeave + '")'
                     : 'url("' + DataImage.FullscreenEnter + '")';
 
             }
@@ -458,7 +458,7 @@ Object.assign( Widget.prototype, {
 
             style: { 
 
-                backgroundImage: 'url("' + DataImage.FullscreenEnter + '")' 
+                backgroundImage: 'url("' + DataImage.FullscreenEnter + '")'
 
             },
 
@@ -578,7 +578,7 @@ Object.assign( Widget.prototype, {
             this.paused = paused !== undefined ? paused : this.paused;
 
             this.style.backgroundImage = 'url("' + ( this.paused 
-                ? DataImage.VideoPlay 
+                ? DataImage.VideoPlay
                 : DataImage.VideoPause ) + '")';
 
         };

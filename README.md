@@ -62,6 +62,8 @@ The viewer requires WebGL 2 and Three.js r188. Use the same Three.js instance fo
 
 The UMD and minified UMD builds remain available under `build/` for script consumers that provide a compatible `window.THREE`. Three.js no longer supplies a classic `three.min.js` browser build. Bundlers and CommonJS consumers can continue importing or requiring `panolens`. Supported versions are also exposed as `PANOLENS.VERSION` and `PANOLENS.THREE_VERSION`.
 
+Use the package root for ESM or CommonJS. Legacy paths such as `panolens/build/panolens` still resolve. The source entry `panolens/src/Panolens.js` requires ESM and JSON import attributes. Matching builds in the same JavaScript realm share their constructors and animation group when they use the same Three.js Mesh class.
+
 ## Dependency
 
 Panolens.js includes [Tween.js](https://github.com/tweenjs/tween.js/) by default, meaning `TWEEN` will be available with `window` object
@@ -70,7 +72,7 @@ Panolens.js includes [Tween.js](https://github.com/tweenjs/tween.js/) by default
 
 Use Node.js 24.12 or later on the 24 LTS line, or Node.js 26 or later. Install with `npm ci` and run `npm test` and `npm run lint`. The optional `npm run coverage` writes native V8 coverage data to `coverage/v8`.
 
-`npm start` serves the examples locally. For `npm run dev-https`, provide a local development certificate and key as `cert.pem` and `key.pem`. The minified build uses Closure Compiler and requires Java 21 or later.
+`npm start` serves the examples at `http://127.0.0.1:8080/example/`. For `npm run dev-https`, set `PANOLENS_TLS_CERT` and `PANOLENS_TLS_KEY` to existing certificate and private key files outside the repository. Keep credentials outside the static tree, including symlinks. Both servers listen only on loopback. The minified build uses Closure Compiler and requires Java 21 or later.
 
 ### **Development**
 ```

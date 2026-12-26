@@ -2,20 +2,28 @@ import tween, { Tween as BaseTween } from '@tweenjs/tween.js';
 
 // Panolens and its demos historically advance the same set of active tweens.
 class Tween extends BaseTween {
-    constructor ( object = {} ) {
+    constructor ( object = {}, group ) {
         super( object );
+        this.animationGroup = group && group !== true ? group : tween;
+    }
+
+    group ( group ) {
+        this.remove();
+        this.animationGroup = group && group !== true ? group : tween;
+        if ( this.isPlaying() ) { this.animationGroup.add( this ); }
+        return this;
     }
 
     start ( time, overrideStartingValues = true ) {
         if ( !this.isPlaying() ) {
             super.start( time, overrideStartingValues );
-            tween.add( this );
+            this.animationGroup.add( this );
         }
         return this;
     }
 
     stop () {
-        tween.remove( this );
+        this.remove();
         return super.stop();
     }
 }

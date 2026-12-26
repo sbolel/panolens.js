@@ -41,7 +41,7 @@ Object.assign( CubePanorama.prototype, {
      */
     load: function () {
 
-        CubeTextureLoader.load( 	
+        CubeTextureLoader.load(
 
             this.images, 
 

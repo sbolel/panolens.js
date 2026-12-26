@@ -1770,7 +1770,7 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
         this.control.update();
 
         this.scene.traverse( function( child ){
-            if ( child instanceof Infospot 
+            if ( child instanceof Infospot
 				&& child.element 
 				&& ( this.hoverObject === child 
 					|| child.element.style.display !== 'none' 

@@ -583,7 +583,7 @@ Object.assign( Infospot.prototype, {
         if ( animated ) {
 
             hideAnimation.stop();
-            showAnimation.delay( delay ).start();
+            showAnimation.stop().delay( delay ).start();
 
         } else {
 
@@ -612,7 +612,7 @@ Object.assign( Infospot.prototype, {
         if ( animated ) {
 
             showAnimation.stop();
-            hideAnimation.delay( delay ).start();
+            hideAnimation.stop().delay( delay ).start();
 
         } else {
 

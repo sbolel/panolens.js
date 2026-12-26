@@ -13,7 +13,14 @@ import TWEEN from '../Tween.js';
 class Panorama extends THREE.Mesh {
     constructor ( geometry, material ) {
 
-        super( geometry, material );
+        // Defer subclass factories until the mesh exists, before binding transitions.
+        const deferred = typeof geometry === 'function';
+        super( deferred ? undefined : geometry, deferred ? undefined : material );
+        if ( deferred ) {
+            this.geometry = geometry( this );
+            this.updateMorphTargets();
+            this.material = material( this );
+        }
 
         this.type = 'panorama';
 
@@ -338,7 +345,7 @@ Object.assign( Panorama.prototype, {
         this.isInfospotVisible = visible;
 
         // Animation complete event
-        this.infospotAnimation.onComplete( function () {
+        this.infospotAnimation.stop().onComplete( function () {
 
             /**
              * Complete toggling infospot visibility

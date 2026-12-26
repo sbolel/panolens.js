@@ -1,6 +1,8 @@
 import { DataImage } from '../DataImage.js';
 import * as THREE from 'three';
 
+const pending = new WeakMap();
+
 /**
  * @module ImageLoader
  * @description Image loader with progress based on {@link https://github.com/mrdoob/three.js/blob/master/src/loaders/ImageLoader.js}
@@ -34,54 +36,48 @@ const ImageLoader = {
 
         }
 
-        // Cached
-        cached = THREE.Cache.get(reference ? reference : url);
-
-        if (cached !== undefined) {
-
-            if (onLoad) {
-
-                if ( cached.complete && cached.src ) {
-                    setTimeout( function () {
-
-                        onProgress( { loaded: 1, total: 1 } );
-                        onLoad( cached );
-
-                    }, 0 );
-                } else {
-                    cached.addEventListener( 'load', function () {
-
-                        onProgress( { loaded: 1, total: 1 } );
-                        onLoad( cached );
-
-                    }, false );
-                }
-
+        const key = reference || url;
+        cached = THREE.Cache.get( key );
+        if ( cached !== undefined ) {
+            const complete = () => {
+                onProgress( { loaded: 1, total: 1 } );
+                onLoad( cached );
+            };
+            const subscribers = pending.get( cached );
+            if ( subscribers ) {
+                subscribers.push( { onLoad: complete, onError } );
+            } else if ( cached.complete && cached.src ) {
+                setTimeout( complete, 0 );
+            } else {
+                cached.addEventListener( 'load', complete, { once: true } );
+                cached.addEventListener( 'error', onError, { once: true } );
             }
-
             return cached;
-
         }
 
-        // Construct a new XMLHttpRequest
         urlCreator = window.URL || window.webkitURL;
-        image = document.createElementNS('http://www.w3.org/1999/xhtml', 'img');
+        image = document.createElementNS( 'http://www.w3.org/1999/xhtml', 'img' );
+        pending.set( image, [ { onLoad, onError } ] );
+        THREE.Cache.add( key, image );
 
-        // Add to cache
-        THREE.Cache.add(reference ? reference : url, image);
-
-        const onImageLoaded = () => {
-
-            if ( image.src.startsWith( 'blob:' ) ) { urlCreator.revokeObjectURL( image.src ); }
-            onLoad( image );
-
+        // The XHR may fail before the image has a src or emits its own event.
+        const finish = ( failed, event ) => {
+            const subscribers = pending.get( image );
+            if ( !subscribers ) { return; }
+            pending.delete( image );
+            image.removeEventListener( 'load', onImageLoaded );
+            image.removeEventListener( 'error', onRequestError );
+            if ( typeof image.src === 'string' && image.src.startsWith( 'blob:' ) ) {
+                urlCreator.revokeObjectURL( image.src );
+            }
+            if ( failed && THREE.Cache.get( key ) === image ) { THREE.Cache.remove( key ); }
+            for ( const subscriber of subscribers ) {
+                if ( failed ) { subscriber.onError( event ); }
+                else { subscriber.onLoad( image ); }
+            }
         };
-
-        const onRequestError = event => {
-            if ( image.src && image.src.startsWith( 'blob:' ) ) { urlCreator.revokeObjectURL( image.src ); }
-            THREE.Cache.remove( reference || url );
-            onError( event );
-        };
+        const onImageLoaded = () => finish( false );
+        const onRequestError = event => finish( true, event );
         image.addEventListener( 'error', onRequestError, false );
 
         if (url.indexOf('data:') === 0) {
@@ -96,7 +92,9 @@ const ImageLoader = {
         request = new window.XMLHttpRequest();
         request.open('GET', url, true);
         request.responseType = 'arraybuffer';
-        request.addEventListener( 'error', onRequestError );
+        for ( const event of [ 'error', 'timeout', 'abort' ] ) {
+            request.addEventListener( event, onRequestError );
+        }
         request.addEventListener( 'progress', event => {
 
             if  ( !event ) return;

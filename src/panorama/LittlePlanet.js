@@ -16,7 +16,7 @@ class LittlePlanet extends ImagePanorama {
     constructor ( type = 'image', source, size = 10000, ratio = 0.5 ) {
 
         if ( type !== 'image' ) { throw new TypeError( 'LittlePlanet requires an image source type' ); }
-        super( source, LittlePlanet.prototype.createGeometry( size, ratio ), LittlePlanet.prototype.createMaterial( size ) );
+        super( source, planet => planet.createGeometry( size, ratio ), planet => planet.createMaterial( size ) );
 
         this.size = size;
         this.ratio = ratio;

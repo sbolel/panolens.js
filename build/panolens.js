@@ -162,7 +162,7 @@ THE SOFTWARE.
 	 * @property {string} Check Check Icon
 	 * @property {string} ViewIndicator View Indicator Icon
 	 */
-	const DataImage = {
+	const DataImage$1 = {
 	    Info: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAABmJLR0QAAAAAAAD5Q7t/AAAACXBIWXMAAABIAAAASABGyWs+AAAACXZwQWcAAABAAAAAQADq8/hgAAADBklEQVR42u2bP08UQRiHnzFaSYCI/xoksdBIqGwIiYWRUBISExpCQ0ej38FWOmlIKKhoMPEbaCxsrrHiYrQgOSlQEaICrT+LHSPZzNzt3s3c3Hn7lHvLzvv82L2dm30XKioqKgYY062BJF0HpoA7wARwBbhsPz4DjoEG8AnYNcZ8Sx1Op8IXJM1KWpdUV3nq9m9nJV1I7VNGfEzSM0mNNqR9NOwxx1L7NRMflbQm6SSgeJ4TO8Zoat+8/LKkg4jieQ4kLaf2RtKwpJ0uiufZkTScSn5S0l5C+b/sSZrstvyMpKPU5uc4kjTTjkvpeYCkaeA1/+7hvcIZMGuMqUULQNIU8Aa4ltrWwyHwyBizGzwASSPAe+B2assW7AH3jTE/i+xcZoa12Qfy2Bo3i+5cKABl99zF1GYlWFTBeULLS0DZrOsDcDNggTXgc27bLWA64BhfgHvGmB8dHUXZ1DM0S45xliKMs9bKr+klIOkqsBrwv9JtVq1DewEAT4Ch1BYdMGQdygeg7Df4SmqDAKyoyXpCszPgITCeuvoAjFuX0gE8jljUdv7bCtiOOJ7XpdUZ8L/gdXHOA5QtYH5NXXVgbrgWWn1nwFTqaiPgdPIFcDd1tRFwOl307DwRuZgXwLvctgfA04hjOp18AcReZ6sZY16e3yDpUuQxnU6+S2AkcjEpcDr1zxOXSPgCKLSa0mc4nXwB/EpdbQScTr4AGqmrjYDTyRfAx9TVRsDp5Aug8LJyH+F0cgZg58z11BUHpO5ruGh2G3ybuuqAeF2aBfAqddUB8bq0OgP2U1cegH3aOQOMMb+BrdTVB2DLupQLwLIOnKY26IBT6+ClaQDGmO/ARmqLDtiwDn7HVkcY+EdjNoTlCI+tYhO2iUppm6HKslPUq2qQKHpUe8AFsjaUXuUQWCgqXyoAG8IuME/WkNRrnAHzZfqDSgdgQ6gBc2Td3b3CMTBXtkOsIzTIjZLnQhjcVtlcEIPZLJ0LoVvt8s/Va+3yuSAG84UJRxB98cpM9dJURUVFxSDzBxKde4Lk3/h2AAAAAElFTkSuQmCC', 
 	    Arrow: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAABmJLR0QAAAAAAAD5Q7t/AAAACXBIWXMAAABIAAAASABGyWs+AAAACXZwQWcAAABAAAAAQADq8/hgAAADPklEQVR42u2bMUscQRiG30/SRaJEI1ZKUiRErNIELRUbQYSAnX8hpVUgkDYp0wgWVjYW+QcJaQzYpLojJIXhtDDEKBpj65ti58ixmdmb2ZvZ7+T2AUHudmfmeXf2bnb3O6CmpqZmgJGqOiI5AWAWwEMA0wDuArht3r4CcAagBeAbgIaI/NQOp1fhIZKLJN+SbDKcptl3keSQtk+I+BjJVyRbJaRdtEybY9p+ReKjJN+QvIwonufS9DGq7ZuXXyd5nFA8zzHJdW1vkLxDcrdC8Ty7JO9oyc+QPFCUb3NAcqZq+TmSp9rmHZySnCvjErwOIPkUwHv8+w7vF64ALIrIfrIASM4C+ADgnratgxMACyLSiB4AyREAnwE80LbswgGAJyJy4bNxyApr6wbIw4xxy3djrwCYfeeuaZsFsEbPdULXU4DZqusLgMkEA21P05EEbf8A8FhEzos28pkBLxLKL5s/r/M1kEkz9vKQHGeatf05yfmOfubNa7G5JDle5NhtBjwHMBz5yFwAWBaRT+0XzP8pZsKwcQiH2fX8Ycojb+kzxUw4ZJn7CSQXqpRPHMKCq7+iZJ71Mvdy/DftXSQ6HcJdSDaqPPKW/mPOBO+lcbvzCU35RCFM2PpwnQKzZQfdgfe0dxH5dLA6uQJ4pC2fIASrkyuA6X6QjxyC1ckVQNn7bNHlI4ZgdXIFUObiJJl8pBCsTjGfuIwA2Cv4FN7xbYjkjqsRAHuIePXoCiDF1Zk2VidXAL+1R5sAq5MrgJb2aBNgdXIF8FV7tAmwOrkCCFs73wysTtYATHFCU3vEEWm6Ci6KvgY/ao86Ik6XogDeaY86Ik6XbjPgSHvkEThCwQy45XpDRK5JbgN4GWkgUyR9H65MRQxgW0SunZ5FezK7pfwd8e8MV8UfAPdF5Jdrg8JrAbPjprZFD2wWyQP6j8ZSEufRmGlgQ9umBBvd5IOgbjFUKLu+XnWBhG+rpsFVZGUo/coJgFVf+aAATAgNACvICpL6jSsAKyH1QcEBmBD2ASwhq+7uF84ALIVWiPUEB7lQsiOEwS2VzQUxmMXSuRCqKpd/zX4rl88FMZg/mLAEcSN+MlP/aKqmpqZmkPkL0hSjwOpNKxwAAAAASUVORK5CYII=',
 	    FullscreenEnter: 'data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRkZGRkZGIiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICAgIDxwYXRoIGQ9Ik0wIDBoMjR2MjRIMHoiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik03IDE0SDV2NWg1di0ySDd2LTN6bS0yLTRoMlY3aDNWNUg1djV6bTEyIDdoLTN2Mmg1di01aC0ydjN6TTE0IDV2MmgzdjNoMlY1aC01eiIvPgo8L3N2Zz4=',
@@ -176,11 +176,13 @@ THE SOFTWARE.
 	    ViewIndicator: 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiBpZD0idmlldy1pbmRpY2F0b3IiIGhlaWdodD0iMzAiIHdpZHRoPSIzMCIgdmlld0JveD0iLTIuNSAtMSAzMCAzMCI+Cgk8c3R5bGUgdHlwZT0idGV4dC9jc3MiPi5zdDB7c3Ryb2tlLXdpZHRoOjI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7ZmlsbDpub25lO30uc3Qxe3N0cm9rZS13aWR0aDo2O3N0cm9rZS1taXRlcmxpbWl0OjEwO30KCTwvc3R5bGU+Cgk8Zz4KCQk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNIDEyLjUgMCBBIDEyLjUgMTIuNSAwIDAgMCAtMTIuNSAwIEEgMTIuNSAxMi41IDAgMCAwIDEyLjUgMCIgdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsMSwxMywxNS41KSI+PC9wYXRoPgoJCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0gMTMgMCBMIDEwIDIgTCAxNiAyIFoiPjwvcGF0aD4KCQk8cGF0aCBjbGFzcz0ic3QyIiBkPSJNIDIgMCBBIDIgMiAwIDAgMCAtMiAwIEEgMiAyIDAgMCAwIDIgMCIgdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsMSwxMywxNS41KSI+PC9wYXRoPgoJCTxwYXRoIGNsYXNzPSJzdDEiIGlkPSJpbmRpY2F0b3IiIHRyYW5zZm9ybT0ibWF0cml4KDEsMCwwLDEsMTMsMTUuNSkiPjwvcGF0aD4KCTwvZz4KPC9zdmc+'
 	};
 
+	const pending = new WeakMap();
+
 	/**
 	 * @module ImageLoader
 	 * @description Image loader with progress based on {@link https://github.com/mrdoob/three.js/blob/master/src/loaders/ImageLoader.js}
 	 */
-	const ImageLoader = {
+	const ImageLoader$1 = {
 
 	    /**
 	     * Load image
@@ -199,9 +201,9 @@ THE SOFTWARE.
 	        let cached, request, urlCreator, image, reference;
 
 	        // Reference key
-	        for (let iconName in DataImage) {
+	        for (let iconName in DataImage$1) {
 
-	            if (DataImage.hasOwnProperty(iconName) && url === DataImage[iconName]) {
+	            if (DataImage$1.hasOwnProperty(iconName) && url === DataImage$1[iconName]) {
 
 	                reference = iconName;
 
@@ -209,54 +211,48 @@ THE SOFTWARE.
 
 	        }
 
-	        // Cached
-	        cached = THREE__namespace.Cache.get(reference ? reference : url);
-
-	        if (cached !== undefined) {
-
-	            if (onLoad) {
-
-	                if ( cached.complete && cached.src ) {
-	                    setTimeout( function () {
-
-	                        onProgress( { loaded: 1, total: 1 } );
-	                        onLoad( cached );
-
-	                    }, 0 );
-	                } else {
-	                    cached.addEventListener( 'load', function () {
-
-	                        onProgress( { loaded: 1, total: 1 } );
-	                        onLoad( cached );
-
-	                    }, false );
-	                }
-
+	        const key = reference || url;
+	        cached = THREE__namespace.Cache.get( key );
+	        if ( cached !== undefined ) {
+	            const complete = () => {
+	                onProgress( { loaded: 1, total: 1 } );
+	                onLoad( cached );
+	            };
+	            const subscribers = pending.get( cached );
+	            if ( subscribers ) {
+	                subscribers.push( { onLoad: complete, onError } );
+	            } else if ( cached.complete && cached.src ) {
+	                setTimeout( complete, 0 );
+	            } else {
+	                cached.addEventListener( 'load', complete, { once: true } );
+	                cached.addEventListener( 'error', onError, { once: true } );
 	            }
-
 	            return cached;
-
 	        }
 
-	        // Construct a new XMLHttpRequest
 	        urlCreator = window.URL || window.webkitURL;
-	        image = document.createElementNS('http://www.w3.org/1999/xhtml', 'img');
+	        image = document.createElementNS( 'http://www.w3.org/1999/xhtml', 'img' );
+	        pending.set( image, [ { onLoad, onError } ] );
+	        THREE__namespace.Cache.add( key, image );
 
-	        // Add to cache
-	        THREE__namespace.Cache.add(reference ? reference : url, image);
-
-	        const onImageLoaded = () => {
-
-	            if ( image.src.startsWith( 'blob:' ) ) { urlCreator.revokeObjectURL( image.src ); }
-	            onLoad( image );
-
+	        // The XHR may fail before the image has a src or emits its own event.
+	        const finish = ( failed, event ) => {
+	            const subscribers = pending.get( image );
+	            if ( !subscribers ) { return; }
+	            pending.delete( image );
+	            image.removeEventListener( 'load', onImageLoaded );
+	            image.removeEventListener( 'error', onRequestError );
+	            if ( typeof image.src === 'string' && image.src.startsWith( 'blob:' ) ) {
+	                urlCreator.revokeObjectURL( image.src );
+	            }
+	            if ( failed && THREE__namespace.Cache.get( key ) === image ) { THREE__namespace.Cache.remove( key ); }
+	            for ( const subscriber of subscribers ) {
+	                if ( failed ) { subscriber.onError( event ); }
+	                else { subscriber.onLoad( image ); }
+	            }
 	        };
-
-	        const onRequestError = event => {
-	            if ( image.src && image.src.startsWith( 'blob:' ) ) { urlCreator.revokeObjectURL( image.src ); }
-	            THREE__namespace.Cache.remove( reference || url );
-	            onError( event );
-	        };
+	        const onImageLoaded = () => finish( false );
+	        const onRequestError = event => finish( true, event );
 	        image.addEventListener( 'error', onRequestError, false );
 
 	        if (url.indexOf('data:') === 0) {
@@ -271,7 +267,9 @@ THE SOFTWARE.
 	        request = new window.XMLHttpRequest();
 	        request.open('GET', url, true);
 	        request.responseType = 'arraybuffer';
-	        request.addEventListener( 'error', onRequestError );
+	        for ( const event of [ 'error', 'timeout', 'abort' ] ) {
+	            request.addEventListener( event, onRequestError );
+	        }
 	        request.addEventListener( 'progress', event => {
 
 	            if  ( !event ) return;
@@ -312,7 +310,7 @@ THE SOFTWARE.
 	 * @module TextureLoader
 	 * @description Texture loader based on {@link https://github.com/mrdoob/three.js/blob/master/src/loaders/TextureLoader.js}
 	 */
-	const TextureLoader = {
+	const TextureLoader$1 = {
 
 	    /**
 	     * Load image texture
@@ -328,7 +326,7 @@ THE SOFTWARE.
 
 	        var texture = new THREE__namespace.Texture();
 
-	        ImageLoader.load( url, function ( image ) {
+	        ImageLoader$1.load( url, function ( image ) {
 
 	            texture.image = image;
 
@@ -349,7 +347,7 @@ THE SOFTWARE.
 	 * @module CubeTextureLoader
 	 * @description Cube Texture Loader based on {@link https://github.com/mrdoob/three.js/blob/master/src/loaders/CubeTextureLoader.js}
 	 */
-	const CubeTextureLoader = {
+	const CubeTextureLoader$1 = {
 
 	    /**
 	     * Load 6 images as a cube texture
@@ -374,7 +372,7 @@ THE SOFTWARE.
 
 		   urls.map( function ( url, index ) {
 
-			   ImageLoader.load( url, function ( image ) {
+			   ImageLoader$1.load( url, function ( image ) {
 
 				   texture.images[ index ] = image;
 
@@ -427,7 +425,7 @@ THE SOFTWARE.
 	 * @constructor
 	 * @param {object} [constraints={ video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: { exact: 'environment' } }, audio: false }]
 	 */
-	function Media ( constraints ) {
+	function Media$1 ( constraints ) {
 
 	    const defaultConstraints = { video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: { exact: 'environment' } }, audio: false };
 
@@ -442,7 +440,7 @@ THE SOFTWARE.
 	    this.videoDeviceIndex = 0;
 
 	}
-	Media.prototype = Object.assign( Object.create( THREE__namespace.EventDispatcher.prototype ), {
+	Media$1.prototype = Object.assign( Object.create( THREE__namespace.EventDispatcher.prototype ), {
 
 	    setContainer: function ( container ) {
 
@@ -775,7 +773,7 @@ THE SOFTWARE.
 	 * @param {number} [dwellTime=1500] - Duration for dwelling sequence to complete
 	 */
 
-	class Reticle extends THREE__namespace.Sprite {
+	let Reticle$1 = class Reticle extends THREE__namespace.Sprite {
 	    constructor ( color = 0xffffff, autoSelect = true, dwellTime = 1500 ) {
 
 	        super( new THREE__namespace.SpriteMaterial( { color } ) );
@@ -805,9 +803,9 @@ THE SOFTWARE.
 	        this.updateCanvasArcByProgress( 0 );
 
 	    }
-	}
+	};
 
-	Object.assign( Reticle.prototype, {
+	Object.assign( Reticle$1.prototype, {
 
 	    /**
 	     * Set material color
@@ -2463,20 +2461,28 @@ THE SOFTWARE.
 
 	// Panolens and its demos historically advance the same set of active tweens.
 	class Tween extends Tween$1 {
-	    constructor ( object = {} ) {
+	    constructor ( object = {}, group ) {
 	        super( object );
+	        this.animationGroup = group && group !== true ? group : exports$1;
+	    }
+
+	    group ( group ) {
+	        this.remove();
+	        this.animationGroup = group && group !== true ? group : exports$1;
+	        if ( this.isPlaying() ) { this.animationGroup.add( this ); }
+	        return this;
 	    }
 
 	    start ( time, overrideStartingValues = true ) {
 	        if ( !this.isPlaying() ) {
 	            super.start( time, overrideStartingValues );
-	            exports$1.add( this );
+	            this.animationGroup.add( this );
 	        }
 	        return this;
 	    }
 
 	    stop () {
-	        exports$1.remove( this );
+	        this.remove();
 	        return super.stop();
 	    }
 	}
@@ -2501,12 +2507,12 @@ THE SOFTWARE.
 	 * @param {string} [imageSrc=PANOLENS.DataImage.Info] - Image overlay info
 	 * @param {boolean} [animated=true] - Enable default hover animation
 	 */
-	class Infospot extends THREE__namespace.Sprite {
+	let Infospot$1 = class Infospot extends THREE__namespace.Sprite {
 	    constructor ( scale = 300, imageSrc, animated ) {
 
 	        const duration = 500, scaleFactor = 1.3;
 
-	        imageSrc = imageSrc || DataImage.Info;
+	        imageSrc = imageSrc || DataImage$1.Info;
 
 	        super();
 
@@ -2594,12 +2600,12 @@ THE SOFTWARE.
 	        this.addEventListener( 'dismiss', this.onDismiss );
 	        this.addEventListener( 'panolens-infospot-focus', this.setFocusMethod );
 
-	        TextureLoader.load( imageSrc, postLoad );
+	        TextureLoader$1.load( imageSrc, postLoad );
 
 	    }
-	}
+	};
 
-	Object.assign( Infospot.prototype, {
+	Object.assign( Infospot$1.prototype, {
 
 	    /**
 	     * Set infospot container
@@ -3073,7 +3079,7 @@ THE SOFTWARE.
 	        if ( animated ) {
 
 	            hideAnimation.stop();
-	            showAnimation.delay( delay ).start();
+	            showAnimation.stop().delay( delay ).start();
 
 	        } else {
 
@@ -3102,7 +3108,7 @@ THE SOFTWARE.
 	        if ( animated ) {
 
 	            showAnimation.stop();
-	            hideAnimation.delay( delay ).start();
+	            hideAnimation.stop().delay( delay ).start();
 
 	        } else {
 
@@ -3177,7 +3183,7 @@ THE SOFTWARE.
 	 * @constructor
 	 * @param {HTMLElement} container - A domElement where default control widget will be attached to
 	 */
-	class Widget extends THREE__namespace.EventDispatcher {
+	let Widget$1 = class Widget extends THREE__namespace.EventDispatcher {
 	    constructor ( container ) {
 	        super();
 
@@ -3208,9 +3214,9 @@ THE SOFTWARE.
 	        this.activeSubMenu = null;
 	        this.mask = null;
 	    }
-	}
+	};
 
-	Object.assign( Widget.prototype, {
+	Object.assign( Widget$1.prototype, {
 
 	    /**
 	     * Add control bar
@@ -3488,7 +3494,7 @@ THE SOFTWARE.
 
 	            style: { 
 
-	                backgroundImage: 'url("' + DataImage.Setting + '")',
+	                backgroundImage: 'url("' + DataImage$1.Setting + '")',
 	                webkitTransition: this.DEFAULT_TRANSITION,
 	                transition: this.DEFAULT_TRANSITION
 
@@ -3590,8 +3596,8 @@ THE SOFTWARE.
 	            }
 
 	            this.style.backgroundImage = ( isFullscreen ) 
-	                ? 'url("' + DataImage.FullscreenLeave + '")' 
-	                : 'url("' + DataImage.FullscreenEnter + '")';
+	                ? 'url("' + DataImage$1.FullscreenLeave + '")'
+	                : 'url("' + DataImage$1.FullscreenEnter + '")';
 
 	        }
 
@@ -3602,8 +3608,8 @@ THE SOFTWARE.
 	                isFullscreen = !isFullscreen; 
 
 	                item.style.backgroundImage = ( isFullscreen ) 
-	                    ? 'url("' + DataImage.FullscreenLeave + '")' 
-	                    : 'url("' + DataImage.FullscreenEnter + '")';
+	                    ? 'url("' + DataImage$1.FullscreenLeave + '")'
+	                    : 'url("' + DataImage$1.FullscreenEnter + '")';
 
 	            }
 
@@ -3628,7 +3634,7 @@ THE SOFTWARE.
 
 	            style: { 
 
-	                backgroundImage: 'url("' + DataImage.FullscreenEnter + '")' 
+	                backgroundImage: 'url("' + DataImage$1.FullscreenEnter + '")'
 
 	            },
 
@@ -3732,7 +3738,7 @@ THE SOFTWARE.
 	            style: { 
 
 	                float: 'left',
-	                backgroundImage: 'url("' + DataImage.VideoPlay + '")'
+	                backgroundImage: 'url("' + DataImage$1.VideoPlay + '")'
 
 	            },
 
@@ -3747,8 +3753,8 @@ THE SOFTWARE.
 	            this.paused = paused !== undefined ? paused : this.paused;
 
 	            this.style.backgroundImage = 'url("' + ( this.paused 
-	                ? DataImage.VideoPlay 
-	                : DataImage.VideoPause ) + '")';
+	                ? DataImage$1.VideoPlay
+	                : DataImage$1.VideoPause ) + '")';
 
 	        };
 
@@ -3989,7 +3995,7 @@ THE SOFTWARE.
 
 	        };
 
-	        item.addIcon = function ( url = DataImage.ChevronRight, left = false, flip = false ) {
+	        item.addIcon = function ( url = DataImage$1.ChevronRight, left = false, flip = false ) {
 				
 	            const element = document.createElement( 'span' );
 	            element.style.float = left ? 'left' : 'right';
@@ -4314,7 +4320,7 @@ THE SOFTWARE.
 
 	            }
 
-	            item.setIcon( DataImage.Check );
+	            item.setIcon( DataImage$1.Check );
 
 	            this.activeItem = item;
 
@@ -4431,10 +4437,17 @@ THE SOFTWARE.
 	 * @param {THREE.BufferGeometry} geometry - The geometry for this panorama
 	 * @param {THREE.Material} material - The material for this panorama
 	 */
-	class Panorama extends THREE__namespace.Mesh {
+	let Panorama$1 = class Panorama extends THREE__namespace.Mesh {
 	    constructor ( geometry, material ) {
 
-	        super( geometry, material );
+	        // Defer subclass factories until the mesh exists, before binding transitions.
+	        const deferred = typeof geometry === 'function';
+	        super( deferred ? undefined : geometry, deferred ? undefined : material );
+	        if ( deferred ) {
+	            this.geometry = geometry( this );
+	            this.updateMorphTargets();
+	            this.material = material( this );
+	        }
 
 	        this.type = 'panorama';
 
@@ -4476,9 +4489,9 @@ THE SOFTWARE.
 	        this.setupTransitions();
 
 	    }
-	}
+	};
 
-	Object.assign( Panorama.prototype, {
+	Object.assign( Panorama$1.prototype, {
 
 	    /**
 	     * Adding an object
@@ -4505,7 +4518,7 @@ THE SOFTWARE.
 	        }
 
 	        // In case of infospots
-	        if ( object instanceof Infospot ) {
+	        if ( object instanceof Infospot$1 ) {
 
 	            invertedObject = object;
 
@@ -4601,7 +4614,7 @@ THE SOFTWARE.
 
 	            this.children.forEach( function ( child ) {
 
-	                if ( child instanceof Infospot && child.dispatchEvent ) {
+	                if ( child instanceof Infospot$1 && child.dispatchEvent ) {
 
 	                    /**
 	                     * Set container event
@@ -4740,7 +4753,7 @@ THE SOFTWARE.
 
 	        this.traverse( function ( object ) {
 
-	            if ( object instanceof Infospot ) {
+	            if ( object instanceof Infospot$1 ) {
 
 	                if ( visible ) {
 
@@ -4759,7 +4772,7 @@ THE SOFTWARE.
 	        this.isInfospotVisible = visible;
 
 	        // Animation complete event
-	        this.infospotAnimation.onComplete( function () {
+	        this.infospotAnimation.stop().onComplete( function () {
 
 	            /**
 	             * Complete toggling infospot visibility
@@ -4836,12 +4849,12 @@ THE SOFTWARE.
 
 	        } else {
 
-	            img = DataImage.Arrow;
+	            img = DataImage$1.Arrow;
 
 	        }
 
 	        // Creates a new infospot
-	        const spot = new Infospot( scale, img );
+	        const spot = new Infospot$1( scale, img );
 	        spot.position.copy( position );
 	        spot.toPanorama = pano;
 	        spot.addEventListener( 'click', function () {
@@ -5113,7 +5126,7 @@ THE SOFTWARE.
 
 	            }
 
-	            if ( object instanceof Infospot ) {
+	            if ( object instanceof Infospot$1 ) {
 
 	                object.dispose();
 
@@ -5141,7 +5154,7 @@ THE SOFTWARE.
 	 * @constructor
 	 * @param {string} image - Image url or HTMLImageElement
 	 */
-	class ImagePanorama extends Panorama {
+	let ImagePanorama$1 = class ImagePanorama extends Panorama$1 {
 	    constructor ( image, _geometry, _material ) {
 
 	        const radius = 5000;
@@ -5154,9 +5167,9 @@ THE SOFTWARE.
 	        this.radius = radius;
 
 	    }
-	}
+	};
 
-	Object.assign( ImagePanorama.prototype, {
+	Object.assign( ImagePanorama$1.prototype, {
 
 	    /**
 	     * Load image asset
@@ -5176,7 +5189,7 @@ THE SOFTWARE.
 
 	        } else if ( typeof src === 'string' ) {
 
-	            TextureLoader.load( src, this.onLoad.bind( this ), this.onProgress.bind( this ), this.onError.bind( this ) );
+	            TextureLoader$1.load( src, this.onLoad.bind( this ), this.onProgress.bind( this ), this.onError.bind( this ) );
 
 	        } else if ( src instanceof HTMLImageElement ) {
 
@@ -5200,7 +5213,7 @@ THE SOFTWARE.
 			
 	        this.updateTexture( texture );
 
-	        window.requestAnimationFrame( Panorama.prototype.onLoad.bind( this ) );
+	        window.requestAnimationFrame( Panorama$1.prototype.onLoad.bind( this ) );
 
 	    },
 
@@ -5211,7 +5224,7 @@ THE SOFTWARE.
 	     */
 	    reset: function () {
 
-	        Panorama.prototype.reset.call( this );
+	        Panorama$1.prototype.reset.call( this );
 
 	    },
 
@@ -5229,7 +5242,7 @@ THE SOFTWARE.
 
 	        if ( map ) { map.dispose(); }
 
-	        Panorama.prototype.dispose.call( this );
+	        Panorama$1.prototype.dispose.call( this );
 
 	    }
 
@@ -5239,7 +5252,7 @@ THE SOFTWARE.
 	 * @classdesc Empty panorama
 	 * @constructor
 	 */
-	class EmptyPanorama extends Panorama {
+	let EmptyPanorama$1 = class EmptyPanorama extends Panorama$1 {
 	    constructor () {
 
 	        const geometry = new THREE__namespace.BufferGeometry();
@@ -5250,14 +5263,14 @@ THE SOFTWARE.
 	        super( geometry, material );
 
 	    }
-	}
+	};
 
 	/**
 	 * @classdesc Cubemap-based panorama
 	 * @constructor
 	 * @param {array} images - Array of 6 urls to images, one for each side of the CubeTexture. The urls should be specified in the following order: pos-x, neg-x, pos-y, neg-y, pos-z, neg-z
 	 */
-	class CubePanorama extends Panorama {
+	let CubePanorama$1 = class CubePanorama extends Panorama$1 {
 	    constructor ( images = [] ) {
 
 	        const edgeLength = 10000;
@@ -5280,9 +5293,9 @@ THE SOFTWARE.
 	        this.material.uniforms.opacity.value = 0;
 
 	    }
-	}
+	};
 
-	Object.assign( CubePanorama.prototype, {
+	Object.assign( CubePanorama$1.prototype, {
 
 	    /**
 	     * Load 6 images and bind listeners
@@ -5291,7 +5304,7 @@ THE SOFTWARE.
 	     */
 	    load: function () {
 
-	        CubeTextureLoader.load( 	
+	        CubeTextureLoader$1.load(
 
 	            this.images, 
 
@@ -5313,7 +5326,7 @@ THE SOFTWARE.
 			
 	        this.material.uniforms[ 'tCube' ].value = texture;
 
-	        Panorama.prototype.onLoad.call( this );
+	        Panorama$1.prototype.onLoad.call( this );
 
 	    },
 
@@ -5334,7 +5347,7 @@ THE SOFTWARE.
 
 	        }
 
-	        Panorama.prototype.dispose.call( this );
+	        Panorama$1.prototype.dispose.call( this );
 
 	    }
 
@@ -5344,21 +5357,21 @@ THE SOFTWARE.
 	 * @classdesc Basic panorama with 6 pre-defined grid images
 	 * @constructor
 	 */
-	class BasicPanorama extends CubePanorama {
+	let BasicPanorama$1 = class BasicPanorama extends CubePanorama$1 {
 	    constructor () {
 
 	        const images = [];
 
 	        for ( let i = 0; i < 6; i++ ) {
 
-	            images.push( DataImage.WhiteTile );
+	            images.push( DataImage$1.WhiteTile );
 
 	        }
 
 	        super( images );
 
 	    }
-	}
+	};
 
 	/**
 	 * @classdesc Video Panorama
@@ -5373,7 +5386,7 @@ THE SOFTWARE.
 	 * @param {string} [options.crossOrigin="anonymous"] - Sets the cross-origin attribute for the video, which allows for cross-origin videos in some browsers (Firefox, Chrome). Set to either "anonymous" or "use-credentials".
 	 * @param {number} [radius=5000] - The minimum radius for this panoram
 	 */
-	class VideoPanorama extends Panorama {
+	let VideoPanorama$1 = class VideoPanorama extends Panorama$1 {
 	    constructor ( src, options = {} ) {
 
 	        const radius = 5000;
@@ -5407,9 +5420,9 @@ THE SOFTWARE.
 	        this.addEventListener( 'video-time', this.setVideoCurrentTime.bind( this ) );
 
 	    }
-	}
+	};
 
-	Object.assign( VideoPanorama.prototype, {
+	Object.assign( VideoPanorama$1.prototype, {
 
 	    isMobile: function () {
 
@@ -5588,7 +5601,7 @@ THE SOFTWARE.
 
 	        this.videoElement = undefined;	
 
-	        Panorama.prototype.reset.call( this );
+	        Panorama$1.prototype.reset.call( this );
 
 	    },
 
@@ -5847,7 +5860,7 @@ THE SOFTWARE.
 
 	        if ( map ) { map.dispose(); }
 
-	        Panorama.prototype.dispose.call( this );
+	        Panorama$1.prototype.dispose.call( this );
 
 	    }
 
@@ -6024,7 +6037,7 @@ THE SOFTWARE.
 	                const url = 'https://geo0.ggpht.com/cbk?cb_client=maps_sv.tactile&authuser=0&hl=en&output=tile&zoom=' + this._zoom + '&x=' + x + '&y=' + y + '&panoid=' + this._panoId + '&nbt&fover=2';
 	                ( function( x, y ) { 
 	                    if( useWebGL ) {
-	                        const texture = TextureLoader.load( url, null, function() {
+	                        const texture = TextureLoader$1.load( url, null, function() {
 	                            self.composeFromTile( x, y, texture );
 	                        } );
 	                    } else {
@@ -6094,7 +6107,7 @@ THE SOFTWARE.
 	 * @param {string} panoId - Panorama id from Google Streetview 
 	 * @param {string} [apiKey] - Google Street View API Key
 	 */
-	class GoogleStreetviewPanorama extends ImagePanorama {
+	let GoogleStreetviewPanorama$1 = class GoogleStreetviewPanorama extends ImagePanorama$1 {
 	    constructor ( panoId, apiKey ) {
 
 	        super();
@@ -6108,9 +6121,9 @@ THE SOFTWARE.
 	        this.setupGoogleMapAPI( apiKey );
 
 	    }
-	}
+	};
 
-	Object.assign( GoogleStreetviewPanorama.prototype, {
+	Object.assign( GoogleStreetviewPanorama$1.prototype, {
 
 	    /**
 	     * Load Google Street View by panorama id
@@ -6208,7 +6221,7 @@ THE SOFTWARE.
 	     */
 	    onLoad: function ( canvas ) {
 
-	        ImagePanorama.prototype.onLoad.call( this, new THREE__namespace.Texture( canvas ) );
+	        ImagePanorama$1.prototype.onLoad.call( this, new THREE__namespace.Texture( canvas ) );
 
 	    },
 
@@ -6221,7 +6234,7 @@ THE SOFTWARE.
 
 	        this.gsvLoader = undefined;
 
-	        ImagePanorama.prototype.reset.call( this );
+	        ImagePanorama$1.prototype.reset.call( this );
 
 	    }
 
@@ -6319,11 +6332,11 @@ THE SOFTWARE.
 	 * @param {number} [size=10000] - Size of plane geometry
 	 * @param {number} [ratio=0.5]  - Ratio of plane geometry's height against width
 	 */
-	class LittlePlanet extends ImagePanorama {
+	let LittlePlanet$1 = class LittlePlanet extends ImagePanorama$1 {
 	    constructor ( type = 'image', source, size = 10000, ratio = 0.5 ) {
 
 	        if ( type !== 'image' ) { throw new TypeError( 'LittlePlanet requires an image source type' ); }
-	        super( source, LittlePlanet.prototype.createGeometry( size, ratio ), LittlePlanet.prototype.createMaterial( size ) );
+	        super( source, planet => planet.createGeometry( size, ratio ), planet => planet.createMaterial( size ) );
 
 	        this.size = size;
 	        this.ratio = ratio;
@@ -6344,9 +6357,9 @@ THE SOFTWARE.
 	        this.addEventListener( 'window-resize', this.onWindowResize );
 
 	    }
-	}
+	};
 
-	Object.assign( LittlePlanet.prototype, {
+	Object.assign( LittlePlanet$1.prototype, {
 
 	    add: function ( object ) {
 
@@ -6362,13 +6375,13 @@ THE SOFTWARE.
 
 	        }
 
-	        if ( object instanceof Infospot ) {
+	        if ( object instanceof Infospot$1 ) {
 
 	            object.material.depthTest = false;
 				
 	        }
 
-	        ImagePanorama.prototype.add.call( this, object );
+	        ImagePanorama$1.prototype.add.call( this, object );
 
 	    },
 
@@ -6578,7 +6591,7 @@ THE SOFTWARE.
 			
 	        this.dispatchEvent( { type: 'panolens-viewer-handler', method: 'disableControl' } );
 
-	        ImagePanorama.prototype.onLoad.call( this, texture );
+	        ImagePanorama$1.prototype.onLoad.call( this, texture );
 			
 	    },
 
@@ -6590,7 +6603,7 @@ THE SOFTWARE.
 
 	        window.cancelAnimationFrame( this.frameId );
 
-	        ImagePanorama.prototype.onLeave.call( this );
+	        ImagePanorama$1.prototype.onLeave.call( this );
 			
 	    },
 
@@ -6610,7 +6623,7 @@ THE SOFTWARE.
 
 	        this.unregisterMouseEvents();
 
-	        ImagePanorama.prototype.dispose.call( this );
+	        ImagePanorama$1.prototype.dispose.call( this );
 
 	    }
 
@@ -6623,15 +6636,15 @@ THE SOFTWARE.
 	 * @param {number} [size=10000] - Size of plane geometry
 	 * @param {number} [ratio=0.5]  - Ratio of plane geometry's height against width
 	 */
-	class ImageLittlePlanet extends LittlePlanet {
+	let ImageLittlePlanet$1 = class ImageLittlePlanet extends LittlePlanet$1 {
 	    constructor ( source, size, ratio ) {
 
 	        super( 'image', source, size, ratio );
 
 	    }
-	}
+	};
 
-	Object.assign( ImageLittlePlanet.prototype, {
+	Object.assign( ImageLittlePlanet$1.prototype, {
 
 	    /**
 	     * On loaded with texture
@@ -6643,7 +6656,7 @@ THE SOFTWARE.
 
 	        this.updateTexture( texture );
 
-	        LittlePlanet.prototype.onLoad.call( this, texture );
+	        LittlePlanet$1.prototype.onLoad.call( this, texture );
 
 	    },
 	    
@@ -6677,7 +6690,7 @@ THE SOFTWARE.
 
 	        }
 
-	        LittlePlanet.prototype.dispose.call( this );
+	        LittlePlanet$1.prototype.dispose.call( this );
 
 	    }
 
@@ -6689,7 +6702,7 @@ THE SOFTWARE.
 	 * @param {object} - camera constraints
 	 * @constructor
 	 */
-	class CameraPanorama extends Panorama {
+	let CameraPanorama$1 = class CameraPanorama extends Panorama$1 {
 	    constructor ( constraints ) {
 
 	        const radius = 5000;
@@ -6698,7 +6711,7 @@ THE SOFTWARE.
 
 	        super( geometry, material );
 
-	        this.media = new Media( constraints );
+	        this.media = new Media$1( constraints );
 	        this.radius = radius;
 
 	        this.addEventListener( 'enter', this.start.bind( this ) );
@@ -6707,9 +6720,9 @@ THE SOFTWARE.
 	        this.addEventListener( 'panolens-scene', this.onPanolensScene.bind( this ) );
 
 	    }
-	}
+	};
 
-	Object.assign( CameraPanorama.prototype, {
+	Object.assign( CameraPanorama$1.prototype, {
 
 	    /**
 	     * On container event
@@ -7999,7 +8012,7 @@ THE SOFTWARE.
 	 * @param {number}  [options.autoRotateSpeed=2.0] - Auto rotate speed as in degree per second. Positive is counter-clockwise and negative is clockwise.
 	 * @param {number}  [options.autoRotateActivationDuration=5000] - Duration before auto rotatation when no user interactivity in ms
 	 */
-	function Viewer ( options ) {
+	function Viewer$1 ( options ) {
 
 	    let container;
 
@@ -8194,9 +8207,9 @@ THE SOFTWARE.
 	    this.animate.call( this );
 
 	}
-	Viewer.prototype = Object.assign( Object.create( THREE__namespace.EventDispatcher.prototype ), {
+	Viewer$1.prototype = Object.assign( Object.create( THREE__namespace.EventDispatcher.prototype ), {
 
-	    constructor: Viewer,
+	    constructor: Viewer$1,
 
 	    /**
 	     * Add an object to the scene
@@ -8230,13 +8243,13 @@ THE SOFTWARE.
 	        }
 
 	        // All object added to scene being passed with container
-	        if ( object instanceof Panorama && object.dispatchEvent ) {
+	        if ( object instanceof Panorama$1 && object.dispatchEvent ) {
 
 	            object.dispatchEvent( { type: 'panolens-container', container: this.container } );
 
 	        }
 
-	        if ( object instanceof CameraPanorama ) {
+	        if ( object instanceof CameraPanorama$1 ) {
 
 	            object.dispatchEvent( { type: 'panolens-scene', scene: this.scene } );
 
@@ -8290,7 +8303,7 @@ THE SOFTWARE.
 
 	        }
 
-	        const widget = new Widget( this.container );
+	        const widget = new Widget$1( this.container );
 	        widget.addEventListener( 'panolens-viewer-handler', this.eventHandler.bind( this ) );
 	        widget.addControlBar();
 	        array.forEach( buttonName => {
@@ -8621,7 +8634,7 @@ THE SOFTWARE.
 	     */
 	    toggleVideoPlay: function ( pause ) {
 
-	        if ( this.panorama instanceof VideoPanorama ) {
+	        if ( this.panorama instanceof VideoPanorama$1 ) {
 
 	            /**
 	             * Toggle video event
@@ -8643,7 +8656,7 @@ THE SOFTWARE.
 	     */
 	    setVideoCurrentTime: function ( percentage ) {
 
-	        if ( this.panorama instanceof VideoPanorama ) {
+	        if ( this.panorama instanceof VideoPanorama$1 ) {
 
 	            /**
 	             * Setting video time event
@@ -8778,12 +8791,12 @@ THE SOFTWARE.
 	        pano.addEventListener( 'enter-fade-start', this.setCameraControl.bind( this ) );
 
 	        // Show and hide widget event only when it's VideoPanorama
-	        if ( pano instanceof VideoPanorama ) {
+	        if ( pano instanceof VideoPanorama$1 ) {
 
 	            pano.addEventListener( 'enter-fade-start', this.showVideoWidget.bind( this ) );
 	            pano.addEventListener( 'leave', function () {
 
-	                if ( !(this.panorama instanceof VideoPanorama) ) {
+	                if ( !(this.panorama instanceof VideoPanorama$1) ) {
 
 	                    this.hideVideoWidget.call( this );
 
@@ -9035,7 +9048,7 @@ THE SOFTWARE.
 	     */
 	    addReticle: function () {
 
-	        this.reticle = new Reticle( 0xffffff, true, this.options.dwellTime );
+	        this.reticle = new Reticle$1( 0xffffff, true, this.options.dwellTime );
 	        this.reticle.hide();
 	        this.camera.add( this.reticle );
 	        this.sceneReticle.add( this.camera );
@@ -9574,7 +9587,7 @@ THE SOFTWARE.
 	        }
 
 	        // Infospot handler
-	        if ( intersect && intersect instanceof Infospot ) {
+	        if ( intersect && intersect instanceof Infospot$1 ) {
 
 	            this.infospot = intersect;
 				
@@ -9722,7 +9735,7 @@ THE SOFTWARE.
 	        this.control.update();
 
 	        this.scene.traverse( function( child ){
-	            if ( child instanceof Infospot 
+	            if ( child instanceof Infospot$1
 					&& child.element 
 					&& ( this.hoverObject === child 
 						|| child.element.style.display !== 'none' 
@@ -9916,7 +9929,7 @@ THE SOFTWARE.
 
 	            }
 
-	            if ( object instanceof Panorama || object instanceof Infospot ) {
+	            if ( object instanceof Panorama$1 || object instanceof Infospot$1 ) {
 
 	                object.dispose();
 	                object = null;
@@ -9968,7 +9981,7 @@ THE SOFTWARE.
 	     */
 	    onPanoramaDispose: function ( panorama ) {
 
-	        if ( panorama instanceof VideoPanorama ) {
+	        if ( panorama instanceof VideoPanorama$1 ) {
 
 	            this.hideVideoWidget();
 
@@ -10065,7 +10078,7 @@ THE SOFTWARE.
 	            viewIndicatorDiv.addEventListener( 'mouseleave', indicatorOnMouseLeave );
 	        }
 
-	        this.loadAsyncRequest( DataImage.ViewIndicator, loadViewIndicator );
+	        this.loadAsyncRequest( DataImage$1.ViewIndicator, loadViewIndicator );
 
 	    },
 
@@ -10106,6 +10119,30 @@ THE SOFTWARE.
 
 	} );
 
+	var runtime = /*#__PURE__*/Object.freeze({
+		__proto__: null,
+		BasicPanorama: BasicPanorama$1,
+		CameraPanorama: CameraPanorama$1,
+		CubePanorama: CubePanorama$1,
+		CubeTextureLoader: CubeTextureLoader$1,
+		DataImage: DataImage$1,
+		EmptyPanorama: EmptyPanorama$1,
+		GoogleStreetviewPanorama: GoogleStreetviewPanorama$1,
+		ImageLittlePlanet: ImageLittlePlanet$1,
+		ImageLoader: ImageLoader$1,
+		ImagePanorama: ImagePanorama$1,
+		Infospot: Infospot$1,
+		LittlePlanet: LittlePlanet$1,
+		Media: Media$1,
+		Panorama: Panorama$1,
+		Reticle: Reticle$1,
+		TWEEN: TWEEN,
+		TextureLoader: TextureLoader$1,
+		VideoPanorama: VideoPanorama$1,
+		Viewer: Viewer$1,
+		Widget: Widget$1
+	});
+
 	if ( THREE.REVISION != THREE_REVISION ) {
 
 	    console.warn( `three.js version is not matched. Please consider use the target revision ${THREE_REVISION}` );
@@ -10117,7 +10154,39 @@ THE SOFTWARE.
 	 * @author pchen66
 	 * @namespace PANOLENS
 	 */
-	if ( typeof window !== 'undefined' ) { window.TWEEN = TWEEN; }
+
+	/* Share constructors and the animation clock across bundles using the same Three.js. */
+	const key = Symbol.for( `sbolel/panolens.js@${VERSION$1}/runtimes` );
+	if ( !globalThis[ key ] ) {
+	    Object.defineProperty( globalThis, key, { value: new WeakMap() } );
+	}
+	const runtimes = globalThis[ key ];
+	if ( !runtimes.has( THREE.Mesh ) ) { runtimes.set( THREE.Mesh, runtime ); }
+	const shared = runtimes.get( THREE.Mesh );
+
+	if ( typeof window !== 'undefined' ) { window.TWEEN = shared.TWEEN; }
+
+	const {
+	    DataImage,
+	    ImageLoader,
+	    TextureLoader,
+	    CubeTextureLoader,
+	    Media,
+	    Reticle,
+	    Infospot,
+	    Widget,
+	    Panorama,
+	    ImagePanorama,
+	    EmptyPanorama,
+	    CubePanorama,
+	    BasicPanorama,
+	    VideoPanorama,
+	    GoogleStreetviewPanorama,
+	    LittlePlanet,
+	    ImageLittlePlanet,
+	    CameraPanorama,
+	    Viewer
+	} = shared;
 
 	exports.BasicPanorama = BasicPanorama;
 	exports.CONTROLS = CONTROLS;

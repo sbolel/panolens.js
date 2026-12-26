@@ -21,8 +21,8 @@
   "scripts": {
     "build-closure": "npm run build && google-closure-compiler --rewrite_polyfills=false --language_out=ECMASCRIPT_2020 --js build/panolens.js --js_output_file build/panolens.min.js",
     "build": "npm run lint && rollup -c",
-    "dev": "concurrently --names \"ROLLUP,HTTP\" \"rollup -c -w -m inline\" \"http-server -p 8080\"",
-    "dev-https": "concurrently --names \"ROLLUP,HTTP\" \"rollup -c -w -m inline\" \"http-server -p 8080 -S\"",
+    "dev": "concurrently --kill-others-on-fail --names \"ROLLUP,HTTP\" \"rollup -c -w -m inline\" \"node scripts/dev-server.mjs\"",
+    "dev-https": "concurrently --kill-others-on-fail --names \"ROLLUP,HTTP\" \"rollup -c -w -m inline\" \"node scripts/dev-server.mjs --https\"",
     "lint": "eslint src",
     "lint-fix": "eslint src --fix",
     "test": "ava",
@@ -60,7 +60,6 @@
     ]
   },
   "devDependencies": {
-    "@tweenjs/tween.js": "^25.0.0",
     "ava": "^8.6.1",
     "concurrently": "^10.1.0",
     "docdash": "^2.0.2",
@@ -71,6 +70,7 @@
     "rollup": "^5.2.1"
   },
   "dependencies": {
+    "@tweenjs/tween.js": "^25.0.0",
     "three": "^0.188.0"
   },
   "jspm": {
@@ -97,6 +97,9 @@
       "import": "./build/panolens.module.js",
       "require": "./build/panolens.js"
     },
+    "./build/panolens": "./build/panolens.js",
+    "./build/panolens.min": "./build/panolens.min.js",
+    "./build/panolens.module": "./build/panolens.module.js",
     "./*": "./*"
   }
 }
