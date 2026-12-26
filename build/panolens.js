@@ -246,10 +246,18 @@ THE SOFTWARE.
 	                urlCreator.revokeObjectURL( image.src );
 	            }
 	            if ( failed && THREE__namespace.Cache.get( key ) === image ) { THREE__namespace.Cache.remove( key ); }
+	            // Finish every delivery before reporting exceptions to the event loop.
+	            const errors = [];
 	            for ( const subscriber of subscribers ) {
-	                if ( failed ) { subscriber.onError( event ); }
-	                else { subscriber.onLoad( image ); }
+	                try {
+	                    if ( failed ) { subscriber.onError( event ); }
+	                    else { subscriber.onLoad( image ); }
+	                } catch ( error ) {
+	                    errors.push( error );
+	                }
 	            }
+	            if ( errors.length === 1 ) { throw errors[ 0 ]; }
+	            if ( errors.length > 1 ) { throw new AggregateError( errors, 'Image loader callbacks failed' ); }
 	        };
 	        const onImageLoaded = () => finish( false );
 	        const onRequestError = event => finish( true, event );
@@ -1297,7 +1305,7 @@ THE SOFTWARE.
 	 * Using the TWEEN singleton to manage your tweens can cause issues in large apps with many components.
 	 * In these cases, you may want to create your own smaller groups of tween
 	 */
-	var Group = /** @class */ (function () {
+	var Group$1 = /** @class */ (function () {
 	    function Group() {
 	        var tweens = [];
 	        for (var _i = 0; _i < arguments.length; _i++) {
@@ -1466,7 +1474,7 @@ THE SOFTWARE.
 	    return Sequence;
 	}());
 
-	var mainGroup = new Group();
+	var mainGroup = new Group$1();
 
 	/**
 	 * Tween.js - Licensed under the MIT license
@@ -2111,7 +2119,7 @@ THE SOFTWARE.
 	 * })
 	 * ```
 	 */
-	var add = TWEEN$1.add.bind(TWEEN$1);
+	var add$1 = TWEEN$1.add.bind(TWEEN$1);
 	/**
 	 * @deprecated The global TWEEN Group will be removed in a following major
 	 * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
@@ -2210,7 +2218,7 @@ THE SOFTWARE.
 	var update$1 = TWEEN$1.update.bind(TWEEN$1);
 	var exports$1 = {
 	    Easing: Easing,
-	    Group: Group,
+	    Group: Group$1,
 	    Interpolation: Interpolation,
 	    now: now,
 	    Sequence: Sequence,
@@ -2360,7 +2368,7 @@ THE SOFTWARE.
 	     * })
 	     * ```
 	     */
-	    add: add,
+	    add: add$1,
 	    /**
 	     * @deprecated The global TWEEN Group will be removed in a following major
 	     * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
@@ -2474,10 +2482,13 @@ THE SOFTWARE.
 	    }
 
 	    start ( time, overrideStartingValues = true ) {
-	        if ( !this.isPlaying() ) {
-	            super.start( time, overrideStartingValues );
-	            this.animationGroup.add( this );
-	        }
+	        /*
+	         * Tween 25 ignores active starts, even after removeAll(). Reset just
+	         * the start guard so a restart doesn't fire onStop or cancel chains.
+	         */
+	        this._isPlaying = false;
+	        super.start( time, overrideStartingValues );
+	        this.animationGroup.add( this );
 	        return this;
 	    }
 
@@ -2487,18 +2498,46 @@ THE SOFTWARE.
 	    }
 	}
 
-	function update ( time, preserve = false ) {
-	    if ( exports$1.getAll().length === 0 ) { return false; }
-	    exports$1.update( time );
+	function rememberGroup ( group, animations ) {
+	    for ( const animation of animations ) {
+	        if ( animation instanceof Tween ) { animation.animationGroup = group; }
+	    }
+	}
+
+	function updateGroup ( group, time, preserve ) {
+	    if ( !group.getAll().length ) { return false; }
+	    // Passing false to Tween 25 would also auto-start previously ended tweens.
+	    if ( group === exports$1 ) { exports$1.update( time, true ); }
+	    else { Group$1.prototype.update.call( group, time, true ); }
 	    if ( !preserve ) {
-	        for ( const animation of exports$1.getAll() ) {
-	            if ( !animation.isPlaying() ) { exports$1.remove( animation ); }
+	        for ( const animation of group.getAll() ) {
+	            if ( !animation.isPlaying() ) { group.remove( animation ); }
 	        }
 	    }
 	    return true;
 	}
 
-	var TWEEN = { ...exports$1, Tween, update };
+	class Group extends Group$1 {
+	    add ( ...animations ) {
+	        super.add( ...animations );
+	        rememberGroup( this, animations );
+	    }
+
+	    update ( time, preserve = false ) {
+	        return updateGroup( this, time, preserve );
+	    }
+	}
+
+	function add ( ...animations ) {
+	    exports$1.add( ...animations );
+	    rememberGroup( exports$1, animations );
+	}
+
+	function update ( time, preserve = false ) {
+	    return updateGroup( exports$1, time, preserve );
+	}
+
+	var TWEEN = { ...exports$1, Group, Tween, add, update };
 
 	/**
 	 * @classdesc Information spot attached to panorama
@@ -5189,7 +5228,15 @@ THE SOFTWARE.
 
 	        } else if ( typeof src === 'string' ) {
 
-	            TextureLoader$1.load( src, this.onLoad.bind( this ), this.onProgress.bind( this ), this.onError.bind( this ) );
+	            TextureLoader$1.load( src, texture => {
+	                // A shared request can outlive this panorama and its material.
+	                if ( !this.material ) { texture.dispose(); return; }
+	                this.onLoad( texture );
+	            }, progress => {
+	                if ( this.material ) { this.onProgress( progress ); }
+	            }, error => {
+	                if ( this.material ) { this.onError( error ); }
+	            } );
 
 	        } else if ( src instanceof HTMLImageElement ) {
 
@@ -5213,7 +5260,9 @@ THE SOFTWARE.
 			
 	        this.updateTexture( texture );
 
-	        window.requestAnimationFrame( Panorama$1.prototype.onLoad.bind( this ) );
+	        window.requestAnimationFrame( () => {
+	            if ( this.material ) { Panorama$1.prototype.onLoad.call( this ); }
+	        } );
 
 	    },
 
@@ -5324,6 +5373,7 @@ THE SOFTWARE.
 	     */
 	    onLoad: function ( texture ) {
 			
+	        if ( !this.material ) { texture.dispose(); return; }
 	        this.material.uniforms[ 'tCube' ].value = texture;
 
 	        Panorama$1.prototype.onLoad.call( this );
@@ -9388,7 +9438,7 @@ THE SOFTWARE.
 
 	        if ( type === 'click' ) {
 
-	            const { options: { autoHideInfospot, autoHideControlBar }, panorama, toggleControlBar } = this;
+	            const { options: { autoHideInfospot, autoHideControlBar }, panorama } = this;
 
 	            if ( autoHideInfospot && panorama ) {
 
@@ -9398,7 +9448,7 @@ THE SOFTWARE.
 
 	            if ( autoHideControlBar ) {
 
-	                toggleControlBar();
+	                this.toggleControlBar();
 
 	            }
 

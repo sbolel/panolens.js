@@ -115,3 +115,46 @@ test('Repeated show and hide operations respect the latest delay', t => {
     t.is(spot.material.opacity, 0);
     spot.dispose();
 });
+
+test('Custom groups return activity and clean up unless explicitly preserved', t => {
+    const state = { x: 0 };
+    const animation = new TWEEN.Tween(state).to({ x: 100 }, 100);
+    const group = new TWEEN.Group();
+    group.add(animation);
+    animation.start(0);
+    TWEEN.update(50);
+    t.is(state.x, 0);
+    t.true(group.update(50));
+    t.is(state.x, 50);
+    t.true(group.update(100));
+    t.is(state.x, 100);
+    t.deepEqual(group.getAll(), []);
+    t.false(group.update(150));
+    animation.start(200);
+    t.true(group.update(300, true));
+    t.true(group.getAll().includes(animation));
+    t.true(group.update(350));
+    t.false(animation.isPlaying());
+    t.false(group.update(400));
+});
+
+test('Explicit start restarts active and removed tweens without firing onStop', t => {
+    for (const group of [TWEEN, new TWEEN.Group()]) {
+        for (const operation of ['active', 'remove', 'removeAll']) {
+            const state = { x: 0 };
+            let stopped = 0;
+            const animation = new TWEEN.Tween(state, group)
+                .to({ x: 100 }, 100).onStop(() => { stopped++; }).start(0);
+            group.update(50);
+            if (operation === 'remove') group.remove(animation);
+            if (operation === 'removeAll') group.removeAll();
+            animation.start(100);
+            t.true(group.update(150));
+            t.is(state.x, 75);
+            t.is(stopped, 0);
+            t.is(group.getAll().filter(item => item === animation).length, 1);
+            group.update(200);
+            t.false(group.update(250));
+        }
+    }
+});

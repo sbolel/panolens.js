@@ -19,14 +19,30 @@ function credential(name, value) {
     return path;
 }
 
-// Never serve credentials, including through a symlink into another directory.
+// Authorize the final file. http-server must not select a different index later.
+const publicFiles = [
+    /^\/example\/(?:index|debug|memory)\.html$/,
+    /^\/example\/asset\/(?:[\w-]+\/)*[\w-][\w .-]*\.(?:jpg|png|mp4|dae|fnt)$/,
+    /^\/build\/panolens(?:\.module|\.min)?\.js$/,
+    /^\/node_modules\/three\/build\/three\.(?:module|core)\.js$/
+];
+
 function restrictFiles(req, res) {
     try {
-        const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-        const target = realpathSync(resolve(root, '.' + pathname));
-        if (!outsideRoot(target) && !/\.(pem|key)$/i.test(target)) {
-            res.emit('next');
+        let path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+        if (path === '/') {
+            res.writeHead(302, { Location: '/example/' });
+            res.end();
             return;
+        }
+        if (path === '/example/') path += 'index.html';
+        if (publicFiles.some(pattern => pattern.test(path))) {
+            const file = resolve(root, '.' + path);
+            if (realpathSync(file) === file && statSync(file).isFile()) {
+                req.url = encodeURI(path);
+                res.emit('next');
+                return;
+            }
         }
     } catch {
         // Missing or invalid paths are not served.
@@ -36,7 +52,11 @@ function restrictFiles(req, res) {
 }
 
 export function serverOptions(secure, env = process.env) {
-    const options = { root, before: [restrictFiles], showDotfiles: false, cache: -1 };
+    // http-server compares these two options with the literal string 'false'.
+    const options = {
+        root, before: [restrictFiles], showDotfiles: false, cache: -1,
+        autoIndex: 'false', showDir: 'false'
+    };
     if (secure) {
         options.https = {
             cert: credential('PANOLENS_TLS_CERT', env.PANOLENS_TLS_CERT),

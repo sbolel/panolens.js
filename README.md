@@ -72,7 +72,7 @@ Panolens.js includes [Tween.js](https://github.com/tweenjs/tween.js/) by default
 
 Use Node.js 24.12 or later on the 24 LTS line, or Node.js 26 or later. Install with `npm ci` and run `npm test` and `npm run lint`. The optional `npm run coverage` writes native V8 coverage data to `coverage/v8`.
 
-`npm start` serves the examples at `http://127.0.0.1:8080/example/`. For `npm run dev-https`, set `PANOLENS_TLS_CERT` and `PANOLENS_TLS_KEY` to existing certificate and private key files outside the repository. Keep credentials outside the static tree, including symlinks. Both servers listen only on loopback. The minified build uses Closure Compiler and requires Java 21 or later.
+`npm start` serves the examples at `http://127.0.0.1:8080/example/`. For `npm run dev-https`, set `PANOLENS_TLS_CERT` and `PANOLENS_TLS_KEY` to existing certificate and private key files outside the repository. Keep credentials outside the static tree, including symlinks. Both servers listen only on loopback. They serve the example pages and assets, Panolens bundles, and the required Three.js modules. Directory listings and symlinks are disabled. The minified build uses Closure Compiler and requires Java 21 or later.
 
 ### **Development**
 ```

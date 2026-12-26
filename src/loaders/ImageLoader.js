@@ -71,10 +71,18 @@ const ImageLoader = {
                 urlCreator.revokeObjectURL( image.src );
             }
             if ( failed && THREE.Cache.get( key ) === image ) { THREE.Cache.remove( key ); }
+            // Finish every delivery before reporting exceptions to the event loop.
+            const errors = [];
             for ( const subscriber of subscribers ) {
-                if ( failed ) { subscriber.onError( event ); }
-                else { subscriber.onLoad( image ); }
+                try {
+                    if ( failed ) { subscriber.onError( event ); }
+                    else { subscriber.onLoad( image ); }
+                } catch ( error ) {
+                    errors.push( error );
+                }
             }
+            if ( errors.length === 1 ) { throw errors[ 0 ]; }
+            if ( errors.length > 1 ) { throw new AggregateError( errors, 'Image loader callbacks failed' ); }
         };
         const onImageLoaded = () => finish( false );
         const onRequestError = event => finish( true, event );

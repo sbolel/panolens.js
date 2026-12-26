@@ -423,3 +423,15 @@ test('Append Custom Control Widget', t => {
     viewer.widget.barElement.removeChild( item2 );
     t.false( viewer.widget.barElement.contains( item2 ) );
 });
+test('A stationary canvas click toggles the control bar on its own viewer', t => {
+    const viewer = createViewer({ autoHideControlBar: true });
+    viewer.add(new Panorama());
+    const target = document.createElement('div');
+    target.classList.add('panolens-canvas');
+    const event = { target, clientX: 30, clientY: 30, preventDefault() {} };
+    for (const hidden of [true, false]) {
+        viewer.onMouseDown(event);
+        viewer.onMouseUp(event);
+        t.is(viewer.widget.barElement.isHidden, hidden);
+    }
+});

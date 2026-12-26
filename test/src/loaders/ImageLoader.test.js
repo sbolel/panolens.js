@@ -1,4 +1,5 @@
 import test from 'ava';
+import { ImagePanorama } from '../../../src/panorama/ImagePanorama.js';
 import { Cache } from 'three';
 import { ImageLoader } from '../../../src/loaders/ImageLoader.js';
 
@@ -40,5 +41,70 @@ for (const failure of ['http', 'network', 'decode']) {
         retry.dispatchEvent(new Event('load'));
         t.deepEqual(loads, [3, 4]);
         t.deepEqual(errors, [1, 2]);
+    });
+}
+
+function sharedRequest(t) {
+    const originalRequest = window.XMLHttpRequest;
+    const originalCreate = document.createElementNS;
+    const url = '/shared-image.jpg';
+    const callbacks = {};
+    let count = 0;
+    const capture = (type, fn) => { callbacks[type] = fn; };
+    const img = { addEventListener: capture, removeEventListener() {} };
+    document.createElementNS = () => img;
+    window.XMLHttpRequest = class {
+        open() {}
+        send() { count++; }
+        getResponseHeader() { return 'image/jpeg'; }
+        addEventListener(type, fn) { callbacks['xhr-' + type] = fn; }
+    };
+    t.teardown(() => {
+        window.XMLHttpRequest = originalRequest;
+        document.createElementNS = originalCreate;
+        Cache.remove(url);
+    });
+    return { url, finish(failed = false) {
+        t.is(count, 1);
+        callbacks['xhr-load']({ currentTarget: { status: failed ? 404 : 200, response: new ArrayBuffer(1) } });
+        if (!failed) callbacks.load();
+    } };
+}
+
+test.serial('Closing one panorama mid-load leaves the other subscriber live', async t => {
+    const { url, finish } = sharedRequest(t);
+    const first = new ImagePanorama(url);
+    const second = new ImagePanorama(url);
+    first.load();
+    second.load();
+    first.dispose();
+    finish();
+    await new Promise(resolve => window.requestAnimationFrame(resolve));
+    t.false(first.loaded);
+    t.true(second.loaded);
+    t.truthy(second.material.map);
+    second.dispose();
+});
+
+test.serial('Disposal between texture upload and the next frame cancels load notification', async t => {
+    const { url, finish } = sharedRequest(t);
+    const panorama = new ImagePanorama(url);
+    panorama.load();
+    finish();
+    panorama.dispose();
+    await new Promise(resolve => window.requestAnimationFrame(resolve));
+    t.false(panorama.loaded);
+});
+
+for (const failed of [true, false]) {
+    test.serial('Throwing subscriber cannot block ' + (failed ? 'errors' : 'loads'), t => {
+        const { url, finish } = sharedRequest(t);
+        const problem = new Error('subscriber exception');
+        const fail = () => { throw problem; };
+        const results = [];
+        ImageLoader.load(url, fail, undefined, fail);
+        ImageLoader.load(url, () => results.push('load'), undefined, () => results.push('error'));
+        t.is(t.throws(() => finish(failed)), problem);
+        t.deepEqual(results, [failed ? 'error' : 'load']);
     });
 }

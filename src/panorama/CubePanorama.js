@@ -61,6 +61,7 @@ Object.assign( CubePanorama.prototype, {
      */
     onLoad: function ( texture ) {
 		
+        if ( !this.material ) { texture.dispose(); return; }
         this.material.uniforms[ 'tCube' ].value = texture;
 
         Panorama.prototype.onLoad.call( this );

@@ -1423,7 +1423,7 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
 
         if ( type === 'click' ) {
 
-            const { options: { autoHideInfospot, autoHideControlBar }, panorama, toggleControlBar } = this;
+            const { options: { autoHideInfospot, autoHideControlBar }, panorama } = this;
 
             if ( autoHideInfospot && panorama ) {
 
@@ -1433,7 +1433,7 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
 
             if ( autoHideControlBar ) {
 
-                toggleControlBar();
+                this.toggleControlBar();
 
             }
 

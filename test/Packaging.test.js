@@ -21,3 +21,22 @@ test('Package build aliases resolve with or without the extension', t => {
         t.is(require.resolve(path), require.resolve(path + '.js'));
     }
 });
+
+test('The development server only passes explicit public assets to http-server', t => {
+    const options = serverOptions(false);
+    t.is(options.autoIndex, 'false');
+    t.is(options.showDir, 'false');
+    function route(url) {
+        const req = { url };
+        const res = { emit(event) { this.next = event === 'next'; }, end() {} };
+        options.before[0](req, res);
+        return res.next ? req.url : res.statusCode;
+    }
+    t.is(route('/example/'), '/example/index.html');
+    t.is(route('/example/debug.html?test'), '/example/debug.html');
+    t.is(route('/build/panolens.module.js'), '/build/panolens.module.js');
+    t.is(route('/node_modules/three/build/three.core.js'), '/node_modules/three/build/three.core.js');
+    for (const path of ['/package.json', '/.gitignore', '/src/Panolens.js', '/build/', '/example/asset/', '/node_modules/three/package.json']) {
+        t.is(route(path), 404);
+    }
+});

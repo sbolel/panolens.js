@@ -1,4 +1,4 @@
-import tween, { Tween as BaseTween } from '@tweenjs/tween.js';
+import tween, { Tween as BaseTween, Group as BaseGroup } from '@tweenjs/tween.js';
 
 // Panolens and its demos historically advance the same set of active tweens.
 class Tween extends BaseTween {
@@ -15,10 +15,13 @@ class Tween extends BaseTween {
     }
 
     start ( time, overrideStartingValues = true ) {
-        if ( !this.isPlaying() ) {
-            super.start( time, overrideStartingValues );
-            this.animationGroup.add( this );
-        }
+        /*
+         * Tween 25 ignores active starts, even after removeAll(). Reset just
+         * the start guard so a restart doesn't fire onStop or cancel chains.
+         */
+        this._isPlaying = false;
+        super.start( time, overrideStartingValues );
+        this.animationGroup.add( this );
         return this;
     }
 
@@ -28,15 +31,43 @@ class Tween extends BaseTween {
     }
 }
 
-function update ( time, preserve = false ) {
-    if ( tween.getAll().length === 0 ) { return false; }
-    tween.update( time );
+function rememberGroup ( group, animations ) {
+    for ( const animation of animations ) {
+        if ( animation instanceof Tween ) { animation.animationGroup = group; }
+    }
+}
+
+function updateGroup ( group, time, preserve ) {
+    if ( !group.getAll().length ) { return false; }
+    // Passing false to Tween 25 would also auto-start previously ended tweens.
+    if ( group === tween ) { tween.update( time, true ); }
+    else { BaseGroup.prototype.update.call( group, time, true ); }
     if ( !preserve ) {
-        for ( const animation of tween.getAll() ) {
-            if ( !animation.isPlaying() ) { tween.remove( animation ); }
+        for ( const animation of group.getAll() ) {
+            if ( !animation.isPlaying() ) { group.remove( animation ); }
         }
     }
     return true;
 }
 
-export default { ...tween, Tween, update };
+class Group extends BaseGroup {
+    add ( ...animations ) {
+        super.add( ...animations );
+        rememberGroup( this, animations );
+    }
+
+    update ( time, preserve = false ) {
+        return updateGroup( this, time, preserve );
+    }
+}
+
+function add ( ...animations ) {
+    tween.add( ...animations );
+    rememberGroup( tween, animations );
+}
+
+function update ( time, preserve = false ) {
+    return updateGroup( tween, time, preserve );
+}
+
+export default { ...tween, Group, Tween, add, update };

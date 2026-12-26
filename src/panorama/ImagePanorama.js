@@ -42,7 +42,15 @@ Object.assign( ImagePanorama.prototype, {
 
         } else if ( typeof src === 'string' ) {
 
-            TextureLoader.load( src, this.onLoad.bind( this ), this.onProgress.bind( this ), this.onError.bind( this ) );
+            TextureLoader.load( src, texture => {
+                // A shared request can outlive this panorama and its material.
+                if ( !this.material ) { texture.dispose(); return; }
+                this.onLoad( texture );
+            }, progress => {
+                if ( this.material ) { this.onProgress( progress ); }
+            }, error => {
+                if ( this.material ) { this.onError( error ); }
+            } );
 
         } else if ( src instanceof HTMLImageElement ) {
 
@@ -66,7 +74,9 @@ Object.assign( ImagePanorama.prototype, {
 		
         this.updateTexture( texture );
 
-        window.requestAnimationFrame( Panorama.prototype.onLoad.bind( this ) );
+        window.requestAnimationFrame( () => {
+            if ( this.material ) { Panorama.prototype.onLoad.call( this ); }
+        } );
 
     },
 
