@@ -158,3 +158,104 @@ test('Explicit start restarts active and removed tweens without firing onStop', 
         }
     }
 });
+
+test('Relative Tween starts use the current clock and keep delays', t => {
+    for (const offset of ['+500', '-500']) {
+        const state = { x: 0 };
+        const group = new TWEEN.Group();
+        const before = TWEEN.now();
+        new TWEEN.Tween(state, group).to({ x: 100 }, 100).delay(50).start(offset);
+        const scheduled = before + Number(offset) + 50;
+        group.update(scheduled - 1);
+        t.is(state.x, 0);
+        group.update(TWEEN.now() + Number(offset) + 151);
+        t.is(state.x, 100);
+    }
+});
+
+test('Removed and active tweens can be retargeted without stopping their chains', t => {
+    for (const action of ['remove', 'removeAll', 'active']) {
+        const group = new TWEEN.Group();
+        const state = { x: 0 };
+        let stops = 0;
+        const chained = new TWEEN.Tween({ x: 0 }, group).to({ x: 1 }, 50);
+        const animation = new TWEEN.Tween(state, group).to({ x: 100 }, 100)
+            .onStop(() => { stops++; }).chain(chained).start(0);
+        group.update(50);
+        if (action === 'remove') group.remove(animation);
+        if (action === 'removeAll') group.removeAll();
+        animation.to({ x: 200 }, 100).start(100);
+        group.update(150);
+        t.is(state.x, 125);
+        t.is(stops, 0);
+        group.update(200);
+        t.true(chained.isPlaying());
+        group.update(250);
+        t.deepEqual(group.getAll(), []);
+    }
+});
+
+test('Retargeting a reversed yoyo tween keeps the new endpoint', t => {
+    const group = new TWEEN.Group();
+    const state = { x: 0 };
+    const animation = new TWEEN.Tween(state, group).to({ x: 100 }, 100).repeat(1).yoyo(true).start(0);
+    group.update(150);
+    t.is(state.x, 50);
+    animation.to({ x: 200 }, 100).start(200);
+    group.update(250);
+    t.is(state.x, 125);
+    group.update(300);
+    t.is(state.x, 200);
+});
+
+test('Removing from a former custom or global group cannot clear the current owner', t => {
+    for (const former of [new TWEEN.Group(), TWEEN]) {
+        const current = new TWEEN.Group();
+        const next = former === TWEEN ? new TWEEN.Group() : TWEEN;
+        let updates = 0;
+        const animation = new TWEEN.Tween({ x: 0 }, former)
+            .to({ x: 100 }, 100).onUpdate(() => { updates++; }).start(0);
+        animation.group(current);
+        former.remove(animation);
+        animation.group(next);
+        t.deepEqual(current.getAll(), []);
+        current.update(50);
+        next.update(50);
+        t.is(updates, 1);
+        animation.stop();
+        t.deepEqual(next.getAll(), []);
+    }
+});
+
+test('Omitted duration preserves explicit duration and retarget timing', t => {
+    const group = new TWEEN.Group();
+    const state = { x: 0 };
+    const animation = new TWEEN.Tween(state, group).duration(200).to({ x: 100 }).start(0);
+    group.update(100);
+    t.is(state.x, 50);
+    group.removeAll();
+    animation.to({ x: 200 }).start(200);
+    group.update(300);
+    t.is(state.x, 125);
+    group.update(400);
+    t.is(state.x, 200);
+    t.deepEqual(group.getAll(), []);
+});
+
+test('Replaying a chain takes its start value from the latest parent endpoint', t => {
+    const group = new TWEEN.Group();
+    const state = { x: 0 };
+    const child = new TWEEN.Tween(state, group).to({ x: 200 }, 100);
+    const lead = new TWEEN.Tween(state, group).to({ x: 100 }, 100).chain(child).start(0);
+    group.update(100);
+    group.update(200);
+    t.is(state.x, 200);
+    lead.to({ x: 300 }, 100).start(300);
+    group.update(400);
+    t.is(state.x, 300);
+    group.update(450);
+    t.is(state.x, 250);
+    group.update(500);
+    t.is(state.x, 200);
+    t.deepEqual(group.getAll(), []);
+});

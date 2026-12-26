@@ -74,6 +74,10 @@ Object.assign( Widget.prototype, {
         bar.isHidden = false;
         bar.toggle = function () {
             bar.isHidden = !bar.isHidden;
+            bar.inert = bar.isHidden;
+            if ( bar.isHidden && scope.settingElement?.activated ) {
+                scope.settingElement.deactivate();
+            }
             styleTranslate = bar.isHidden ? 'translateY(0)' : 'translateY(-100%)';
             styleOpacity = bar.isHidden ? 0 : 1;
             bar.style.transform = bar.style.webkitTransform = bar.style.msTransform = styleTranslate;
@@ -122,18 +126,25 @@ Object.assign( Widget.prototype, {
         this.container.appendChild( bar );
 
         // Mask events
-        this.mask.addEventListener( 'mousemove', this.PREVENT_EVENT_HANDLER, true );
-        this.mask.addEventListener( 'mouseup', this.PREVENT_EVENT_HANDLER, true );
-        this.mask.addEventListener( 'mousedown', this.PREVENT_EVENT_HANDLER, true );
-        this.mask.addEventListener( scope.TOUCH_ENABLED ? 'touchend' : 'click', function ( event ) {
+        const pointerEvents = [ 'mousemove', 'mouseup', 'mousedown' ];
+        const closeEvent = scope.TOUCH_ENABLED ? 'touchend' : 'click';
+        const closeSettings = event => {
+            this.PREVENT_EVENT_HANDLER( event );
+            mask.hide();
+            this.settingElement?.deactivate();
+        };
 
-            event.preventDefault();
-            event.stopPropagation();
+        for ( const type of pointerEvents ) {
+            mask.addEventListener( type, this.PREVENT_EVENT_HANDLER, true );
+        }
+        mask.addEventListener( closeEvent, closeSettings );
 
-            scope.mask.hide();
-            scope.settingElement.deactivate();
-
-        }, false );
+        mask.dispose = () => {
+            for ( const type of pointerEvents ) {
+                mask.removeEventListener( type, this.PREVENT_EVENT_HANDLER, true );
+            }
+            mask.removeEventListener( closeEvent, closeSettings );
+        };
 
         // Event listener
         this.addEventListener( 'control-bar-toggle', bar.toggle );
@@ -449,10 +460,10 @@ Object.assign( Widget.prototype, {
 
         }
 
-        document.addEventListener( 'fullscreenchange', onFullScreenChange, false );
-        document.addEventListener( 'webkitfullscreenchange', onFullScreenChange, false );
-        document.addEventListener( 'mozfullscreenchange', onFullScreenChange, false );
-        document.addEventListener( 'MSFullscreenChange', onFullScreenChange, false );
+        const events = [ 'fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange' ];
+        for ( const type of events ) {
+            document.addEventListener( type, onFullScreenChange );
+        }
 
         item = this.createCustomItem( { 
 
@@ -462,7 +473,12 @@ Object.assign( Widget.prototype, {
 
             },
 
-            onTap: onTap
+            onTap: onTap,
+            onDispose: () => {
+                for ( const type of events ) {
+                    document.removeEventListener( type, onFullScreenChange );
+                }
+            }
 
         } );
 
@@ -1247,11 +1263,17 @@ Object.assign( Widget.prototype, {
      */
     dispose: function () {
 
+        if ( this.mask ) {
+            this.mask.dispose();
+            if ( Array.from( this.container.children ).includes( this.mask ) ) { this.container.removeChild( this.mask ); }
+            this.mask = null;
+        }
+
         if ( this.barElement ) {
-            this.container.removeChild( this.barElement );
+            this.removeEventListener( 'control-bar-toggle', this.barElement.toggle );
+            if ( Array.from( this.container.children ).includes( this.barElement ) ) { this.container.removeChild( this.barElement ); }
             this.barElement.dispose();
             this.barElement = null;
-
         }
 
     }

@@ -2145,7 +2145,7 @@ var add$1 = TWEEN$1.add.bind(TWEEN$1);
  * })
  * ```
  */
-var remove = TWEEN$1.remove.bind(TWEEN$1);
+var remove$1 = TWEEN$1.remove.bind(TWEEN$1);
 /**
  * @deprecated The global TWEEN Group will be removed in a following major
  * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
@@ -2394,7 +2394,7 @@ var exports$1 = {
      * })
      * ```
      */
-    remove: remove,
+    remove: remove$1,
     /**
      * @deprecated The global TWEEN Group will be removed in a following major
      * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
@@ -2459,12 +2459,35 @@ class Tween extends Tween$1 {
         return this;
     }
 
+    to ( target, duration = this.getDuration() ) {
+        // Allow the legacy retarget-and-restart sequence without stopping chained tweens.
+        const wasPlaying = this._isPlaying;
+        this._isPlaying = false;
+        try {
+            super.to( target, duration );
+            // The new target is already in the forward direction.
+            this._reversed = false;
+        } finally {
+            this._isPlaying = wasPlaying;
+        }
+        return this;
+    }
+
+    chain ( ...children ) {
+        // Keep Tween 25's schedule but refresh child start values on each replay.
+        return super.chain( ...children.map( child => ( {
+            start: time => child.start( time, true ),
+            stop: () => child.stop()
+        } ) ) );
+    }
+
     start ( time, overrideStartingValues = true ) {
         /*
          * Tween 25 ignores active starts, even after removeAll(). Reset just
          * the start guard so a restart doesn't fire onStop or cancel chains.
          */
         this._isPlaying = false;
+        if ( typeof time === 'string' ) { time = exports$1.now() + parseFloat( time ); }
         super.start( time, overrideStartingValues );
         this.animationGroup.add( this );
         return this;
@@ -2488,17 +2511,26 @@ function updateGroup ( group, time, preserve ) {
     if ( group === exports$1 ) { exports$1.update( time, true ); }
     else { Group$1.prototype.update.call( group, time, true ); }
     if ( !preserve ) {
-        for ( const animation of group.getAll() ) {
-            if ( !animation.isPlaying() ) { group.remove( animation ); }
-        }
+        const finished = group.getAll().filter( animation => !animation.isPlaying() );
+        group.remove( ...finished );
     }
     return true;
+}
+
+// Tween 25 clears the tween's owner even when removing it from the wrong group.
+function groupMembers ( group, animations ) {
+    const members = new Set( group.getAll() );
+    return animations.filter( animation => members.has( animation ) );
 }
 
 class Group extends Group$1 {
     add ( ...animations ) {
         super.add( ...animations );
         rememberGroup( this, animations );
+    }
+
+    remove ( ...animations ) {
+        super.remove( ...groupMembers( this, animations ) );
     }
 
     update ( time, preserve = false ) {
@@ -2515,7 +2547,11 @@ function update ( time, preserve = false ) {
     return updateGroup( exports$1, time, preserve );
 }
 
-var TWEEN = { ...exports$1, Group, Tween, add, update };
+function remove ( ...animations ) {
+    exports$1.remove( ...groupMembers( exports$1, animations ) );
+}
+
+var TWEEN = { ...exports$1, Group, Tween, add, remove, update };
 
 /**
  * @classdesc Information spot attached to panorama
@@ -3267,6 +3303,10 @@ Object.assign( Widget$1.prototype, {
         bar.isHidden = false;
         bar.toggle = function () {
             bar.isHidden = !bar.isHidden;
+            bar.inert = bar.isHidden;
+            if ( bar.isHidden && scope.settingElement?.activated ) {
+                scope.settingElement.deactivate();
+            }
             styleTranslate = bar.isHidden ? 'translateY(0)' : 'translateY(-100%)';
             styleOpacity = bar.isHidden ? 0 : 1;
             bar.style.transform = bar.style.webkitTransform = bar.style.msTransform = styleTranslate;
@@ -3315,18 +3355,25 @@ Object.assign( Widget$1.prototype, {
         this.container.appendChild( bar );
 
         // Mask events
-        this.mask.addEventListener( 'mousemove', this.PREVENT_EVENT_HANDLER, true );
-        this.mask.addEventListener( 'mouseup', this.PREVENT_EVENT_HANDLER, true );
-        this.mask.addEventListener( 'mousedown', this.PREVENT_EVENT_HANDLER, true );
-        this.mask.addEventListener( scope.TOUCH_ENABLED ? 'touchend' : 'click', function ( event ) {
+        const pointerEvents = [ 'mousemove', 'mouseup', 'mousedown' ];
+        const closeEvent = scope.TOUCH_ENABLED ? 'touchend' : 'click';
+        const closeSettings = event => {
+            this.PREVENT_EVENT_HANDLER( event );
+            mask.hide();
+            this.settingElement?.deactivate();
+        };
 
-            event.preventDefault();
-            event.stopPropagation();
+        for ( const type of pointerEvents ) {
+            mask.addEventListener( type, this.PREVENT_EVENT_HANDLER, true );
+        }
+        mask.addEventListener( closeEvent, closeSettings );
 
-            scope.mask.hide();
-            scope.settingElement.deactivate();
-
-        }, false );
+        mask.dispose = () => {
+            for ( const type of pointerEvents ) {
+                mask.removeEventListener( type, this.PREVENT_EVENT_HANDLER, true );
+            }
+            mask.removeEventListener( closeEvent, closeSettings );
+        };
 
         // Event listener
         this.addEventListener( 'control-bar-toggle', bar.toggle );
@@ -3642,10 +3689,10 @@ Object.assign( Widget$1.prototype, {
 
         }
 
-        document.addEventListener( 'fullscreenchange', onFullScreenChange, false );
-        document.addEventListener( 'webkitfullscreenchange', onFullScreenChange, false );
-        document.addEventListener( 'mozfullscreenchange', onFullScreenChange, false );
-        document.addEventListener( 'MSFullscreenChange', onFullScreenChange, false );
+        const events = [ 'fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange' ];
+        for ( const type of events ) {
+            document.addEventListener( type, onFullScreenChange );
+        }
 
         item = this.createCustomItem( { 
 
@@ -3655,7 +3702,12 @@ Object.assign( Widget$1.prototype, {
 
             },
 
-            onTap: onTap
+            onTap: onTap,
+            onDispose: () => {
+                for ( const type of events ) {
+                    document.removeEventListener( type, onFullScreenChange );
+                }
+            }
 
         } );
 
@@ -4437,11 +4489,17 @@ Object.assign( Widget$1.prototype, {
      */
     dispose: function () {
 
+        if ( this.mask ) {
+            this.mask.dispose();
+            if ( Array.from( this.container.children ).includes( this.mask ) ) { this.container.removeChild( this.mask ); }
+            this.mask = null;
+        }
+
         if ( this.barElement ) {
-            this.container.removeChild( this.barElement );
+            this.removeEventListener( 'control-bar-toggle', this.barElement.toggle );
+            if ( Array.from( this.container.children ).includes( this.barElement ) ) { this.container.removeChild( this.barElement ); }
             this.barElement.dispose();
             this.barElement = null;
-
         }
 
     }
@@ -8134,10 +8192,7 @@ function Viewer$1 ( options ) {
     this.HANDLER_WINDOW_RESIZE = this.onWindowResize.bind( this );
     this.HANDLER_KEY_DOWN = this.onKeyDown.bind( this );
     this.HANDLER_KEY_UP = this.onKeyUp.bind( this );
-    this.HANDLER_TAP = this.onTap.bind( this, {
-        clientX: this.container.clientWidth / 2,
-        clientY: this.container.clientHeight / 2
-    } );
+    this.HANDLER_TAP = this.onReticleTap.bind( this );
 
     // Flag for infospot output
     this.OUTPUT_INFOSPOT = false;
@@ -8332,7 +8387,8 @@ Viewer$1.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototy
         }
 
         const widget = new Widget$1( this.container );
-        widget.addEventListener( 'panolens-viewer-handler', this.eventHandler.bind( this ) );
+        this.HANDLER_WIDGET = this.eventHandler.bind( this );
+        widget.addEventListener( 'panolens-viewer-handler', this.HANDLER_WIDGET );
         widget.addControlBar();
         array.forEach( buttonName => {
 
@@ -8421,6 +8477,7 @@ Viewer$1.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototy
      */
     activateWidgetItem: function ( controlIndex, mode ) {
 
+        if ( !this.widget ) { return; }
         const mainMenu = this.widget.mainMenu;
         const ControlMenuItem = mainMenu.children[ 0 ];
         const ModeMenuItem = mainMenu.children[ 1 ];
@@ -8616,8 +8673,12 @@ Viewer$1.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototy
         // Register mouse event and unregister reticle event
         if ( !this.options.enableReticle ) {
 
+            this.reticle.end();
             this.reticle.hide();
             this.unregisterReticleEvent();
+            const hovered = this.hoverObject;
+            this.hoverObject = undefined;
+            hovered?.dispatchEvent?.( { type: 'hoverleave' } );
             this.registerMouseAndTouchEvents();
 
         } else {
@@ -9540,8 +9601,8 @@ Viewer$1.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototy
                         this.hoverObject.dispatchEvent( { type: 'hoverenter', mouseEvent: event } );
 
                         // Start reticle timer
-                        if ( this.options.autoReticleSelect && this.options.enableReticle || this.tempEnableReticle ) {
-                            this.reticle.start( this.onTap.bind( this, event, 'click' ) );
+                        if ( this.options.autoReticleSelect && ( this.options.enableReticle || this.tempEnableReticle ) ) {
+                            this.reticle.start( this.onReticleTap.bind( this, 'click' ) );
                         }
 
                     }
@@ -9893,12 +9954,18 @@ Viewer$1.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototy
      */
     updateReticleEvent: function () {
 
-        const clientX = this.container.clientWidth / 2 + this.container.offsetLeft;
-        const clientY = this.container.clientHeight / 2;
+        this.unregisterReticleEvent();
+        this.registerReticleEvent();
 
-        this.removeUpdateCallback( this.HANDLER_TAP );
-        this.HANDLER_TAP = this.onTap.bind( this, { clientX, clientY } );
-        this.addUpdateCallback( this.HANDLER_TAP );
+    },
+
+    onReticleTap: function ( type ) {
+
+        const { left, top } = this.container.getBoundingClientRect();
+        return this.onTap( {
+            clientX: left + this.container.clientWidth / 2,
+            clientY: top + this.container.clientHeight / 2
+        }, type );
 
     },
 
@@ -9944,6 +10011,11 @@ Viewer$1.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototy
         this.tweenLeftAnimation.stop();
         this.tweenUpAnimation.stop();
 
+        // A pending dwell must not activate a target after teardown.
+        this.reticle.end();
+        this.unregisterReticleEvent();
+        this.hoverObject = undefined;
+
         // Unregister dom event listeners
         this.unregisterEventListeners();
 
@@ -9975,6 +10047,7 @@ Viewer$1.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototy
         // dispose widget
         if ( this.widget ) {
 
+            this.widget.removeEventListener( 'panolens-viewer-handler', this.HANDLER_WIDGET );
             this.widget.dispose();
             this.widget = null;
 

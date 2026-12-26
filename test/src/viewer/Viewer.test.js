@@ -435,3 +435,96 @@ test('A stationary canvas click toggles the control bar on its own viewer', t =>
         t.is(viewer.widget.barElement.isHidden, hidden);
     }
 });
+
+test('Reticle hover and dwell clicks follow the embedded viewer as it scrolls', t => {
+    const viewer = createViewer({ controlBar: false });
+    const { container } = viewer;
+    let bounds = { left: 35, top: 218 };
+    container.getBoundingClientRect = () => bounds;
+    const pano = new Panorama();
+    const target = new THREE.Mesh(new THREE.BoxGeometry(100, 100, 100), new THREE.MeshBasicMaterial());
+    target.position.set(0, 0, -2000);
+    pano.add(target);
+    viewer.add(pano);
+    viewer.scene.updateMatrixWorld(true);
+    viewer.camera.updateMatrixWorld(true);
+    let dwell;
+    viewer.reticle.start = callback => { dwell = callback; };
+    const ray = () => viewer.raycasterPoint.toArray();
+    viewer.enableReticleControl();
+    viewer.HANDLER_TAP();
+    t.deepEqual(ray(), [0, 0]);
+    t.is(viewer.hoverObject, target);
+    t.is(typeof dwell, 'function');
+    bounds = { left: -13, top: 48 };
+    let clicks = 0;
+    target.addEventListener('click', () => { clicks++; });
+    dwell();
+    t.deepEqual(ray(), [0, 0]);
+    viewer.HANDLER_TAP();
+    t.deepEqual(ray(), [0, 0]);
+    t.is(clicks, 1);
+});
+
+function centeredViewer(options = {}) {
+    const viewer = createViewer({ controlBar: false, ...options });
+    const pano = new Panorama();
+    const target = new THREE.Mesh(new THREE.BoxGeometry(100, 100, 100), new THREE.MeshBasicMaterial());
+    target.position.set(0, 0, -2000);
+    pano.add(target);
+    viewer.add(pano);
+    viewer.scene.updateMatrixWorld(true);
+    viewer.camera.updateMatrixWorld(true);
+    return { viewer, target };
+}
+
+test('Reticle selection opt-out still permits hover without starting a dwell', t => {
+    for (const enableReticle of [true, false]) {
+        const { viewer, target } = centeredViewer({ enableReticle, autoReticleSelect: false });
+        if (!enableReticle) viewer.enableEffect(MODES.STEREO);
+        viewer.HANDLER_TAP();
+        t.is(viewer.hoverObject, target);
+        t.is(viewer.reticle.timerId, null);
+        t.is(viewer.reticle.callback, null);
+    }
+});
+
+test('Leaving immersive modes cancels dwell and permits a fresh hover', t => {
+    const { viewer, target } = centeredViewer();
+    let leaves = 0;
+    target.addEventListener('hoverleave', () => { leaves++; });
+    for (const mode of [MODES.CARDBOARD, MODES.STEREO]) {
+        viewer.enableEffect(mode);
+        viewer.HANDLER_TAP();
+        t.is(viewer.hoverObject, target);
+        t.is(typeof viewer.reticle.callback, 'function');
+        viewer.disableEffect();
+        t.is(viewer.reticle.callback, null);
+        t.is(viewer.reticle.timerId, null);
+        t.falsy(viewer.hoverObject);
+    }
+    t.is(leaves, 2);
+});
+
+test.serial('Destroyed viewers detach all fullscreen events and widget commands', t => {
+    const supported = document.fullscreenEnabled;
+    document.fullscreenEnabled = true;
+    t.teardown(() => { document.fullscreenEnabled = supported; });
+    const types = ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'];
+    for (let i = 0; i < 2; i++) {
+        const viewer = createViewer({ controlButtons: ['fullscreen'] });
+        const widget = viewer.widget;
+        let resizes = 0;
+        let commands = 0;
+        viewer.onWindowResize = () => { resizes++; };
+        widget.addEventListener('panolens-viewer-handler', () => { commands++; });
+        for (const type of types) document.dispatchEvent({ type });
+        t.is(resizes, types.length);
+        viewer.destroy();
+        viewers.delete(viewer);
+        for (const type of types) document.dispatchEvent({ type });
+        t.is(commands, types.length);
+        widget.dispatchEvent({ type: 'panolens-viewer-handler', method: 'onWindowResize' });
+        t.is(resizes, types.length);
+    }
+});

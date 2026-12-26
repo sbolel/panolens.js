@@ -14,12 +14,35 @@ class Tween extends BaseTween {
         return this;
     }
 
+    to ( target, duration = this.getDuration() ) {
+        // Allow the legacy retarget-and-restart sequence without stopping chained tweens.
+        const wasPlaying = this._isPlaying;
+        this._isPlaying = false;
+        try {
+            super.to( target, duration );
+            // The new target is already in the forward direction.
+            this._reversed = false;
+        } finally {
+            this._isPlaying = wasPlaying;
+        }
+        return this;
+    }
+
+    chain ( ...children ) {
+        // Keep Tween 25's schedule but refresh child start values on each replay.
+        return super.chain( ...children.map( child => ( {
+            start: time => child.start( time, true ),
+            stop: () => child.stop()
+        } ) ) );
+    }
+
     start ( time, overrideStartingValues = true ) {
         /*
          * Tween 25 ignores active starts, even after removeAll(). Reset just
          * the start guard so a restart doesn't fire onStop or cancel chains.
          */
         this._isPlaying = false;
+        if ( typeof time === 'string' ) { time = tween.now() + parseFloat( time ); }
         super.start( time, overrideStartingValues );
         this.animationGroup.add( this );
         return this;
@@ -43,17 +66,26 @@ function updateGroup ( group, time, preserve ) {
     if ( group === tween ) { tween.update( time, true ); }
     else { BaseGroup.prototype.update.call( group, time, true ); }
     if ( !preserve ) {
-        for ( const animation of group.getAll() ) {
-            if ( !animation.isPlaying() ) { group.remove( animation ); }
-        }
+        const finished = group.getAll().filter( animation => !animation.isPlaying() );
+        group.remove( ...finished );
     }
     return true;
+}
+
+// Tween 25 clears the tween's owner even when removing it from the wrong group.
+function groupMembers ( group, animations ) {
+    const members = new Set( group.getAll() );
+    return animations.filter( animation => members.has( animation ) );
 }
 
 class Group extends BaseGroup {
     add ( ...animations ) {
         super.add( ...animations );
         rememberGroup( this, animations );
+    }
+
+    remove ( ...animations ) {
+        super.remove( ...groupMembers( this, animations ) );
     }
 
     update ( time, preserve = false ) {
@@ -70,4 +102,8 @@ function update ( time, preserve = false ) {
     return updateGroup( tween, time, preserve );
 }
 
-export default { ...tween, Group, Tween, add, update };
+function remove ( ...animations ) {
+    tween.remove( ...groupMembers( tween, animations ) );
+}
+
+export default { ...tween, Group, Tween, add, remove, update };

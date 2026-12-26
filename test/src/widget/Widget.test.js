@@ -109,3 +109,39 @@ callbackTest(test, 'Menu Interaction', (t, end) => {
         sensorItem.dispatchEvent( clickEvent );
     }, 300);
 });
+
+test('Hiding the bar disables its controls and closes Settings', t => {
+    const widget = new Widget(document.createElement('div'));
+    widget.addControlBar();
+    widget.addControlButton('setting');
+    widget.settingElement.dispatchEvent(clickEvent);
+
+    widget.barElement.toggle();
+    t.true(widget.barElement.inert);
+    t.false(widget.settingElement.activated);
+    t.is(widget.mask.style.display, 'none');
+
+    widget.barElement.toggle();
+    t.false(widget.barElement.inert);
+    widget.settingElement.dispatchEvent(clickEvent);
+    t.is(widget.mask.style.display, 'block');
+    widget.dispose();
+});
+
+test('Disposing open Settings removes the mask and detaches its listeners', t => {
+    const container = document.createElement('div');
+    const widget = new Widget(container);
+    widget.addControlBar();
+    widget.addControlButton('setting');
+    const { mask } = widget;
+    widget.settingElement.dispatchEvent(clickEvent);
+    t.is(mask.style.display, 'block');
+
+    widget.dispose();
+    t.false(container.contains(mask));
+    t.is(widget.mask, null);
+    for (const type of ['mousemove', 'mousedown', 'mouseup', 'click']) {
+        mask.dispatchEvent({ type, preventDefault: () => t.fail('Disposed mask intercepted ' + type) });
+    }
+    t.notThrows(() => widget.dispose());
+});
