@@ -1,5 +1,6 @@
+import { callbackTest } from '../../../callback-test.js';
 import test from 'ava';
-import { OrbitControls } from '../../../../src/lib/controls/OrbitControls';
+import { OrbitControls } from '../../../../src/lib/controls/OrbitControls.js';
 import * as THREE from 'three';
 
 const commonEventProperties = { preventDefault: () => {}, stopPropagation: () => {} };
@@ -64,68 +65,68 @@ const start = ( type = 'touch', element, options = {}, onComplete = () => {} ) =
 
 };
 
-const onComplete = ( control, t ) => {
+const onComplete = ( control, end ) => {
 
     return () => {
 
         control.enabled = false;
         control.update();
         control.dispose();
-        t.end();
+        end();
 
     };
 
 };
 
-test.cb('Touch Start, Move and End Events - One Finger', t => {
+callbackTest(test, 'Touch Start, Move and End Events - One Finger', (t, end) => {
     const camera = new THREE.PerspectiveCamera();
     const container = document.createElement( 'div' );
     const control = new OrbitControls( camera, container );
-    start( 'touch', container, { finger: 1 }, onComplete( control, t ) );
+    start( 'touch', container, { finger: 1 }, onComplete( control, () => { t.false( control.enabled ); end(); } ) );
 });
 
-test.cb('Touch Start, Move and End Events - Two Fingers', t => {
+callbackTest(test, 'Touch Start, Move and End Events - Two Fingers', (t, end) => {
     const camera = new THREE.PerspectiveCamera();
     const container = document.createElement( 'div' );
     const control = new OrbitControls( camera, container );
-    start( 'touch', container, { finger: 2 }, onComplete( control, t ) );
+    start( 'touch', container, { finger: 2 }, onComplete( control, () => { t.false( control.enabled ); end(); } ) );
 });
 
-test.cb('Touch Start, Move and End Events - Three Fingers', t => {
+callbackTest(test, 'Touch Start, Move and End Events - Three Fingers', (t, end) => {
     const camera = new THREE.PerspectiveCamera();
     const container = document.createElement( 'div' );
     const control = new OrbitControls( camera, container );
     control.noPan = false;
-    start( 'touch', container, { finger: 3 }, onComplete( control, t ) );
+    start( 'touch', container, { finger: 3 }, onComplete( control, () => { t.false( control.enabled ); end(); } ) );
 });
 
-test.cb('Mouse Down, Move and Up Events - ROTATE', t => {
+callbackTest(test, 'Mouse Down, Move and Up Events - ROTATE', (t, end) => {
     const camera = new THREE.PerspectiveCamera();
     const container = document.createElement( 'div' );
     const control = new OrbitControls( camera, container );
-    start( 'mouse', container, { button: THREE.MOUSE.LEFT }, onComplete( control, t ) );
+    start( 'mouse', container, { button: THREE.MOUSE.LEFT }, onComplete( control, () => { t.false( control.enabled ); end(); } ) );
 });
 
-test.cb('Mouse Down, Move and Up Events - DOLLY IN', t => {
+callbackTest(test, 'Mouse Down, Move and Up Events - DOLLY IN', (t, end) => {
     const camera = new THREE.PerspectiveCamera();
     const container = document.createElement( 'div' );
     const control = new OrbitControls( camera, container );
-    start( 'mouse', container, { button: THREE.MOUSE.MIDDLE, scalarY: 1 }, onComplete( control, t ) );
+    start( 'mouse', container, { button: THREE.MOUSE.MIDDLE, scalarY: 1 }, onComplete( control, () => { t.false( control.enabled ); end(); } ) );
 });
 
-test.cb('Mouse Down, Move and Up Events - DOLLY OUT', t => {
+callbackTest(test, 'Mouse Down, Move and Up Events - DOLLY OUT', (t, end) => {
     const camera = new THREE.PerspectiveCamera();
     const container = document.createElement( 'div' );
     const control = new OrbitControls( camera, container );
-    start( 'mouse', container, { button: THREE.MOUSE.MIDDLE, scalarY: -1 }, onComplete( control, t ) );
+    start( 'mouse', container, { button: THREE.MOUSE.MIDDLE, scalarY: -1 }, onComplete( control, () => { t.false( control.enabled ); end(); } ) );
 });
 
-test.cb('Mouse Down, Move and Up Events - PAN', t => {
+callbackTest(test, 'Mouse Down, Move and Up Events - PAN', (t, end) => {
     const camera = new THREE.PerspectiveCamera();
     const container = document.createElement( 'div' );
     const control = new OrbitControls( camera, container );
     control.noPan = false;
-    start( 'mouse', container, { button: THREE.MOUSE.RIGHT }, onComplete( control, t ) );
+    start( 'mouse', container, { button: THREE.MOUSE.RIGHT }, onComplete( control, () => { t.false( control.enabled ); end(); } ) );
 });
 
 test('Mouse Wheel Event', t => {
@@ -159,27 +160,27 @@ test('Keyboard Event', t => {
     t.pass();
 });
 
-test.cb('OrthoCamera Mouse Down, Move and Up Events - DOLLY IN', t => {
+callbackTest(test, 'OrthoCamera Mouse Down, Move and Up Events - DOLLY IN', (t, end) => {
     const camera = new THREE.OrthographicCamera();
     const container = document.createElement( 'div' );
     const control = new OrbitControls( camera, container );
-    start( 'mouse', container, { button: THREE.MOUSE.MIDDLE, scalarY: 1 }, onComplete( control, t ) );
+    start( 'mouse', container, { button: THREE.MOUSE.MIDDLE, scalarY: 1 }, onComplete( control, () => { t.false( control.enabled ); end(); } ) );
 });
 
 
-test.cb('OrthoCamera Mouse Down, Move and Up Events - DOLLY OUT', t => {
+callbackTest(test, 'OrthoCamera Mouse Down, Move and Up Events - DOLLY OUT', (t, end) => {
     const camera = new THREE.OrthographicCamera();
     const container = document.createElement( 'div' );
     const control = new OrbitControls( camera, container );
-    start( 'mouse', container, { button: THREE.MOUSE.MIDDLE, scalarY: -1 }, onComplete( control, t ) );
+    start( 'mouse', container, { button: THREE.MOUSE.MIDDLE, scalarY: -1 }, onComplete( control, () => { t.false( control.enabled ); end(); } ) );
 });
 
-test.cb('OrthoCamera Mouse Down, Move and Up Events - PAN', t => {
+callbackTest(test, 'OrthoCamera Mouse Down, Move and Up Events - PAN', (t, end) => {
     const camera = new THREE.OrthographicCamera();
     const container = document.createElement( 'div' );
     const control = new OrbitControls( camera, container );
     control.noPan = false;
-    start( 'mouse', container, { button: THREE.MOUSE.RIGHT }, onComplete( control, t ) );
+    start( 'mouse', container, { button: THREE.MOUSE.RIGHT }, onComplete( control, () => { t.false( control.enabled ); end(); } ) );
 });
 
 test('Access Internal Functions', t => {
@@ -197,23 +198,23 @@ test('Access Internal Functions', t => {
     control.getAzimuthalAngle();
 });
 
-test.cb('Mouse Down, Move and Up Events - PAN - not recognized camera', t => {
+callbackTest(test, 'Mouse Down, Move and Up Events - PAN - not recognized camera', (t, end) => {
     const camera = new THREE.Camera();
     const control = new OrbitControls( camera );
     control.noPan = false;
     control.pan( 20, 0 );
-    start( 'mouse', document, { button: THREE.MOUSE.RIGHT }, onComplete( control, t ) );
+    start( 'mouse', document, { button: THREE.MOUSE.RIGHT }, onComplete( control, () => { t.false( control.enabled ); end(); } ) );
 });
 
 
-test.cb('Mouse Down, Move and Up Events - Dolly In - not recognized camera', t => {
+callbackTest(test, 'Mouse Down, Move and Up Events - Dolly In - not recognized camera', (t, end) => {
     const camera = new THREE.Camera();
     const control = new OrbitControls( camera );
     control.dollyIn( 1 );
     control.dollyOut( 1 );
     camera.position.x = 100;
     control.update( true );
-    start( 'mouse', control.domElement, { button: THREE.MOUSE.MIDDLE }, onComplete( control, t ) );
+    start( 'mouse', control.domElement, { button: THREE.MOUSE.MIDDLE }, onComplete( control, () => { t.false( control.enabled ); end(); } ) );
 });
 
 test('Mouse Down with different options', t => {

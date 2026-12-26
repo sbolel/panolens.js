@@ -74,6 +74,8 @@ const StereographicShader = {
         'gl_FragColor = texture2D( tDiffuse, sampleUV );',
 
         'gl_FragColor.a *= opacity;',
+        '#include <tonemapping_fragment>',
+        '#include <colorspace_fragment>',
 
         '}'
 

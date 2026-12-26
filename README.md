@@ -46,28 +46,31 @@ Panolens.js is an event-driven and WebGL based panorama viewer. Lightweight and 
 
 ## Usage
 
-Include `three.min.js` and `panolens.min.js`
-
-To find the correct supported versions, please check `dependencies` section in `package.json` or acess `PANOLENS.VERSION` or `PANOLENS.THREE_VERSION` at runtime.
+The viewer requires WebGL 2 and Three.js r188. Use the same Three.js instance for the viewer and objects you add to it. In a browser with import maps, serve the Three.js build directory and the Panolens ES module over HTTP or HTTPS.
 
 ```html
-<script src="js/three.min.js"></script>
-<script src="js/panolens.min.js"></script>
+<script type="importmap">
+  {"imports":{"three":"./node_modules/three/build/three.module.js"}}
+</script>
+<script type="module">
+  import * as PANOLENS from './build/panolens.module.js';
+
+  const viewer = new PANOLENS.Viewer();
+  viewer.add(new PANOLENS.ImagePanorama('asset/equirectangular.jpg'));
+</script>
 ```
-The following code generates a 360 image panorama. The first panorama added to the viewer will be the entry point. To link panoramas, use `panorama.link( other_panorama, new THREE.Vector3( X, Y, Z ) )` to connect the two.
-```javascript
-const panorama = new PANOLENS.ImagePanorama( 'asset/equirectangular.jpg' );
-const viewer = new PANOLENS.Viewer();
-viewer.add( panorama );
-```
- 
+
+The UMD and minified UMD builds remain available under `build/` for script consumers that provide a compatible `window.THREE`. Three.js no longer supplies a classic `three.min.js` browser build. Bundlers and CommonJS consumers can continue importing or requiring `panolens`. Supported versions are also exposed as `PANOLENS.VERSION` and `PANOLENS.THREE_VERSION`.
+
 ## Dependency
 
 Panolens.js includes [Tween.js](https://github.com/tweenjs/tween.js/) by default, meaning `TWEEN` will be available with `window` object
 
 ## How to contribute
 
-Always make your contributions for the latest `dev` branch, not `master`, so it can be tracked for the next release. 
+Use Node.js 24.12 or later on the 24 LTS line, or Node.js 26 or later. Install with `npm ci` and run `npm test` and `npm run lint`. The optional `npm run coverage` writes native V8 coverage data to `coverage/v8`.
+
+`npm start` serves the examples locally. For `npm run dev-https`, provide a local development certificate and key as `cert.pem` and `key.pem`. The minified build uses Closure Compiler and requires Java 21 or later.
 
 ### **Development**
 ```

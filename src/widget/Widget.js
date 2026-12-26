@@ -1,5 +1,5 @@
-import { CONTROLS, MODES } from '../Constants';
-import { DataImage } from '../DataImage';
+import { CONTROLS, MODES } from '../Constants.js';
+import { DataImage } from '../DataImage.js';
 import * as THREE from 'three';
 
 /**
@@ -7,41 +7,40 @@ import * as THREE from 'three';
  * @constructor
  * @param {HTMLElement} container - A domElement where default control widget will be attached to
  */
-function Widget ( container ) {
+class Widget extends THREE.EventDispatcher {
+    constructor ( container ) {
+        super();
 
-    if ( !container ) {
+        if ( !container ) {
 
-        console.warn( 'PANOLENS.Widget: No container specified' );
+            console.warn( 'PANOLENS.Widget: No container specified' );
 
+        }
+
+
+        this.DEFAULT_TRANSITION  = 'all 0.27s ease';
+        this.TOUCH_ENABLED = !!(( 'ontouchstart' in window ) || window.DocumentTouch && document instanceof DocumentTouch);
+        this.PREVENT_EVENT_HANDLER = function ( event ) {
+            event.preventDefault();
+            event.stopPropagation();
+        };
+
+        this.container = container;
+
+        this.barElement = null;
+        this.fullscreenElement = null;
+        this.videoElement = null;
+        this.settingElement = null;
+
+        this.mainMenu = null;
+
+        this.activeMainItem = null;
+        this.activeSubMenu = null;
+        this.mask = null;
     }
-
-    THREE.EventDispatcher.call( this );
-
-    this.DEFAULT_TRANSITION  = 'all 0.27s ease';
-    this.TOUCH_ENABLED = !!(( 'ontouchstart' in window ) || window.DocumentTouch && document instanceof DocumentTouch);
-    this.PREVENT_EVENT_HANDLER = function ( event ) {
-        event.preventDefault();
-        event.stopPropagation();
-    };
-
-    this.container = container;
-
-    this.barElement = null;
-    this.fullscreenElement = null;
-    this.videoElement = null;
-    this.settingElement = null;
-
-    this.mainMenu = null;
-
-    this.activeMainItem = null;
-    this.activeSubMenu = null;
-    this.mask = null;
-
 }
 
-Widget.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype ), {
-
-    constructor: Widget,
+Object.assign( Widget.prototype, {
 
     /**
      * Add control bar

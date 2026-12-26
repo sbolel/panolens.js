@@ -1,63 +1,63 @@
-import { Infospot } from '../infospot/Infospot';
-import { DataImage } from '../DataImage';
+import { Infospot } from '../infospot/Infospot.js';
+import { DataImage } from '../DataImage.js';
 import * as THREE from 'three';
-import TWEEN from '@tweenjs/tween.js';
+import TWEEN from '../Tween.js';
 
 
 /**
  * @classdesc Base Panorama
  * @constructor
- * @param {THREE.Geometry} geometry - The geometry for this panorama
+ * @param {THREE.BufferGeometry} geometry - The geometry for this panorama
  * @param {THREE.Material} material - The material for this panorama
  */
-function Panorama ( geometry, material ) {
+class Panorama extends THREE.Mesh {
+    constructor ( geometry, material ) {
 
-    THREE.Mesh.call( this, geometry, material );
+        super( geometry, material );
 
-    this.type = 'panorama';
+        this.type = 'panorama';
 
-    this.ImageQualityLow = 1;
-    this.ImageQualityFair = 2;
-    this.ImageQualityMedium = 3;
-    this.ImageQualityHigh = 4;
-    this.ImageQualitySuperHigh = 5;
+        this.ImageQualityLow = 1;
+        this.ImageQualityFair = 2;
+        this.ImageQualityMedium = 3;
+        this.ImageQualityHigh = 4;
+        this.ImageQualitySuperHigh = 5;
 
-    this.animationDuration = 1000;
+        this.animationDuration = 1000;
 
-    this.defaultInfospotSize = 350;
+        this.defaultInfospotSize = 350;
 
-    this.container = undefined;
+        this.container = undefined;
 
-    this.loaded = false;
+        this.loaded = false;
 
-    this.linkedSpots = [];
+        this.linkedSpots = [];
 
-    this.isInfospotVisible = false;
-	
-    this.linkingImageURL = undefined;
-    this.linkingImageScale = undefined;
+        this.isInfospotVisible = false;
 
-    this.material.side = THREE.BackSide;
-    this.material.opacity = 0;
+        this.linkingImageURL = undefined;
+        this.linkingImageScale = undefined;
 
-    this.scale.x *= -1;
-    this.renderOrder = -1;
+        this.material.side = THREE.BackSide;
+        this.material.opacity = 0;
 
-    this.active = false;
+        this.scale.x *= -1;
+        this.renderOrder = -1;
 
-    this.infospotAnimation = new TWEEN.Tween( this ).to( {}, this.animationDuration / 2 );
+        this.active = false;
 
-    this.addEventListener( 'load', this.fadeIn.bind( this ) );
-    this.addEventListener( 'panolens-container', this.setContainer.bind( this ) );
-    this.addEventListener( 'click', this.onClick.bind( this ) );
+        this.infospotAnimation = new TWEEN.Tween( this ).to( {}, this.animationDuration / 2 );
 
-    this.setupTransitions();
+        this.addEventListener( 'load', this.fadeIn.bind( this ) );
+        this.addEventListener( 'panolens-container', this.setContainer.bind( this ) );
+        this.addEventListener( 'click', this.onClick.bind( this ) );
 
+        this.setupTransitions();
+
+    }
 }
 
-Panorama.prototype = Object.assign( Object.create( THREE.Mesh.prototype ), {
-
-    constructor: Panorama,
+Object.assign( Panorama.prototype, {
 
     /**
      * Adding an object
@@ -495,8 +495,7 @@ Panorama.prototype = Object.assign( Object.create( THREE.Mesh.prototype ), {
                  */
                 this.dispatchEvent( { type: 'enter-complete' } );
 
-            }.bind ( this ) )
-            .start();
+            }.bind ( this ) );
 
         this.leaveTransition = new TWEEN.Tween( this )
             .easing( TWEEN.Easing.Quartic.Out );
@@ -525,7 +524,7 @@ Panorama.prototype = Object.assign( Object.create( THREE.Mesh.prototype ), {
         duration = duration >= 0 ? duration : this.animationDuration;
 
         this.fadeOutAnimation.stop();
-        this.fadeInAnimation
+        this.fadeInAnimation.stop()
             .to( { opacity: 1 }, duration )
             .onUpdate( this.onFadeAnimationUpdate.bind( this ) )
             .onComplete( function () {
@@ -554,7 +553,7 @@ Panorama.prototype = Object.assign( Object.create( THREE.Mesh.prototype ), {
         duration = duration >= 0 ? duration : this.animationDuration;
 
         this.fadeInAnimation.stop();
-        this.fadeOutAnimation
+        this.fadeOutAnimation.stop()
             .to( { opacity: 0 }, duration )
             .onUpdate( this.onFadeAnimationUpdate.bind( this ) )
             .start();
@@ -573,7 +572,7 @@ Panorama.prototype = Object.assign( Object.create( THREE.Mesh.prototype ), {
         const duration = this.animationDuration;
 
         this.leaveTransition.stop();
-        this.enterTransition
+        this.enterTransition.stop()
             .to( {}, duration )
             .onStart( function () {
 
@@ -625,7 +624,7 @@ Panorama.prototype = Object.assign( Object.create( THREE.Mesh.prototype ), {
         const duration = this.animationDuration;
 
         this.enterTransition.stop();
-        this.leaveTransition
+        this.leaveTransition.stop()
             .to( {}, duration )
             .onStart( function () {
 

@@ -1,11 +1,12 @@
+import { callbackTest } from '../../callback-test.js';
 import test from 'ava';
 import { join } from 'path';
 import * as THREE from 'three';
-import { LittlePlanet } from '../../../src/panorama/LittlePlanet';
-import { Infospot } from '../../../src/infospot/Infospot';
+import { LittlePlanet } from '../../../src/panorama/LittlePlanet.js';
+import { Infospot } from '../../../src/infospot/Infospot.js';
 
 const localImageFolder = '../../../example/asset/textures/equirectangular';
-const cabinImageURL = join( __dirname, localImageFolder, 'cabin.jpg' );
+const cabinImageURL = join( import.meta.dirname, localImageFolder, 'cabin.jpg' );
 
 const commonEventProperties = { preventDefault: () => {}, stopPropagation: () => {} };
 
@@ -77,33 +78,33 @@ test('Reset', t => {
     t.true(panorama.quatSlerp.equals(new THREE.Quaternion(0, 0, 0, 1)));
 });
 
-test.cb('Mouse Down, Move and Up Events', t => {
+callbackTest(test, 'Mouse Down, Move and Up Events', (t, end) => {
 
     const panorama = new LittlePlanet( 'image', cabinImageURL );
     const container = document.createElement( 'div' );
     panorama.dispatchEvent( { type: 'panolens-container', container } );
     t.is(panorama.container, container);
     panorama.addEventListener( 'load', () => {
-        start( 'mouse', container, { button: THREE.MOUSE.LEFT }, () => t.end() );
+        start( 'mouse', container, { button: THREE.MOUSE.LEFT }, () => end() );
     })
     panorama.load();
 
 } );
 
-test.cb('Touch Start, Move and End Events', t => {
+callbackTest(test, 'Touch Start, Move and End Events', (t, end) => {
 
     const panorama = new LittlePlanet( 'image', cabinImageURL );
     const container = document.createElement( 'div' );
     panorama.dispatchEvent( { type: 'panolens-container', container } );
     t.is(panorama.container, container);
     panorama.addEventListener( 'load', () => {
-        start( 'touch', container, { finger: 2 }, () => t.end() );
+        start( 'touch', container, { finger: 2 }, () => end() );
     })
     panorama.load();
 
 } );
 
-test.cb('Mouse Wheel Event', t => {
+callbackTest(test, 'Mouse Wheel Event', (t, end) => {
     const panorama = new LittlePlanet( 'image', cabinImageURL );
     const container = document.createElement( 'div' );
     panorama.dispatchEvent( { type: 'panolens-container', container } );
@@ -113,12 +114,12 @@ test.cb('Mouse Wheel Event', t => {
         const eventDecrease = new window.MouseWheelEvent( -1 );
         container.dispatchEvent( eventIncrease );
         container.dispatchEvent( eventDecrease );
-        t.end();
+        end();
     })
     panorama.load();
 });
 
-test.cb('ContextMenu Event', t => {
+callbackTest(test, 'ContextMenu Event', (t, end) => {
     const panorama = new LittlePlanet( 'image', cabinImageURL );
     const container = document.createElement( 'div' );
     panorama.dispatchEvent( { type: 'panolens-container', container } );
@@ -126,31 +127,31 @@ test.cb('ContextMenu Event', t => {
     panorama.addEventListener( 'load', () => {
         panorama.onContextMenu();
         t.false(panorama.dragging);
-        t.end();
+        end();
     })
     panorama.load();
 });
 
-test.cb('On Leave', t => {
+callbackTest(test, 'On Leave', (t, end) => {
     const panorama = new LittlePlanet( 'image', cabinImageURL );
     const container = document.createElement( 'div' );
     panorama.dispatchEvent( { type: 'panolens-container', container } );
     t.is(panorama.container, container);
     panorama.addEventListener( 'load', () => {
         panorama.onLeave();
-        t.end();
+        end();
     })
     panorama.load();
 });
 
-test.cb('Dispose', t => {
+callbackTest(test, 'Dispose', (t, end) => {
     const panorama = new LittlePlanet( 'image', cabinImageURL );
     const container = document.createElement( 'div' );
     panorama.dispatchEvent( { type: 'panolens-container', container } );
     t.is(panorama.container, container);
     panorama.addEventListener( 'load', () => {
         panorama.dispose();
-        t.end();
+        end();
     })
     panorama.load();
 });

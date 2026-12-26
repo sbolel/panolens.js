@@ -1,5 +1,6 @@
+import { callbackTest } from '../../../callback-test.js';
 import test from 'ava';
-import { DeviceOrientationControls } from '../../../../src/lib/controls/DeviceOrientationControls';
+import { DeviceOrientationControls } from '../../../../src/lib/controls/DeviceOrientationControls.js';
 import * as THREE from 'three';
 
 const commonEventProperties = { preventDefault: () => {}, stopPropagation: () => {} };
@@ -47,7 +48,8 @@ const start = ( element, onComplete = () => {} ) => {
 
 };
 
-test.cb('Touch Start and Move Events', t => {
+callbackTest(test, 'Touch Start and Move Events', (t, done) => {
+    const end = () => { t.pass(); done(); };
     const camera = new THREE.PerspectiveCamera();
     const container = document.createElement( 'div' );
     const control = new DeviceOrientationControls( camera, container );
@@ -55,7 +57,7 @@ test.cb('Touch Start and Move Events', t => {
         control.enabled = false;
         control.update();
         control.dispose();
-        t.end();
+        end();
     } );
 });
 

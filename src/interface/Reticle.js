@@ -9,40 +9,39 @@ import * as THREE from 'three';
  * @param {number} [dwellTime=1500] - Duration for dwelling sequence to complete
  */
 
-function Reticle ( color = 0xffffff, autoSelect = true, dwellTime = 1500 ) {
+class Reticle extends THREE.Sprite {
+    constructor ( color = 0xffffff, autoSelect = true, dwellTime = 1500 ) {
 
-    this.dpr = window.devicePixelRatio;
+        super( new THREE.SpriteMaterial( { color } ) );
 
-    const { canvas, context } = this.createCanvas();
-    const material = new THREE.SpriteMaterial( { color, map: this.createCanvasTexture( canvas ) } );
+        this.dpr = window.devicePixelRatio;
+        const { canvas, context } = this.createCanvas();
+        this.material.map = this.createCanvasTexture( canvas );
 
-    THREE.Sprite.call( this, material );
+        this.canvasWidth = canvas.width;
+        this.canvasHeight = canvas.height;
+        this.context = context;
+        this.color = color instanceof THREE.Color ? color : new THREE.Color( color );
 
-    this.canvasWidth = canvas.width;
-    this.canvasHeight = canvas.height;
-    this.context = context;
-    this.color = color instanceof THREE.Color ? color : new THREE.Color( color );    
+        this.autoSelect = autoSelect;
+        this.dwellTime = dwellTime;
+        this.rippleDuration = 500;
+        this.position.z = -10;
+        this.center.set( 0.5, 0.5 );
+        this.scale.set( 0.5, 0.5, 1 );
 
-    this.autoSelect = autoSelect;
-    this.dwellTime = dwellTime;
-    this.rippleDuration = 500;
-    this.position.z = -10;
-    this.center.set( 0.5, 0.5 );
-    this.scale.set( 0.5, 0.5, 1 );
+        this.startTimestamp = null;
+        this.timerId = null;
+        this.callback = null;
 
-    this.startTimestamp = null;
-    this.timerId = null;
-    this.callback = null;
+        this.frustumCulled = false;
 
-    this.frustumCulled = false;
+        this.updateCanvasArcByProgress( 0 );
 
-    this.updateCanvasArcByProgress( 0 );
+    }
+}
 
-};
-
-Reticle.prototype = Object.assign( Object.create( THREE.Sprite.prototype ), {
-
-    constructor: Reticle,
+Object.assign( Reticle.prototype, {
 
     /**
      * Set material color

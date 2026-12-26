@@ -1,27 +1,29 @@
+import { callbackTest } from '../../callback-test.js';
 import test from 'ava';
 import { join } from 'path';
 import * as THREE from 'three';
-import { ImagePanorama } from '../../../src/panorama/ImagePanorama';
+import { ImagePanorama } from '../../../src/panorama/ImagePanorama.js';
 
 const localImageFolder = '../../../example/asset/textures/equirectangular';
-const cabinImageURL = join( __dirname, localImageFolder, 'cabin.jpg' );
-const fieldImageURL = join( __dirname, localImageFolder, 'field.jpg' );
+const cabinImageURL = join( import.meta.dirname, localImageFolder, 'cabin.jpg' );
+const fieldImageURL = join( import.meta.dirname, localImageFolder, 'field.jpg' );
 
-test.cb('Load Event', t => {
+callbackTest(test, 'Load Event', (t, done) => {
+    const end = () => { t.pass(); done(); };
     const panorama = new ImagePanorama( cabinImageURL );
     panorama.addEventListener( 'load', ()=>{
-        t.end();
+        end();
     } );
     panorama.load();
 });
 
-test.cb('Progress Event', t => {
+callbackTest(test, 'Progress Event', (t, end) => {
     const panorama = new ImagePanorama( fieldImageURL );
     panorama.addEventListener( 'progress', ( event ) => {
         const { progress: { loaded, total } } = event;
         t.is(loaded, 1);
         t.is(total, 1);
-        t.end();
+        end();
     } );
     panorama.load();
 });
@@ -48,7 +50,7 @@ test('Reset', t => {
     t.is(panorama.children.length, 0);
 });
 
-test.cb('Dispose', t => {
+callbackTest(test, 'Dispose', (t, end) => {
     const panorama = new ImagePanorama( fieldImageURL );
     const object3D = new THREE.Object3D();
     panorama.add( object3D );
@@ -58,7 +60,7 @@ test.cb('Dispose', t => {
         t.is(panorama.geometry, null);
         t.is(panorama.material, null);
         t.is(object3D.parent, null);
-        t.end();
+        end();
 
     } );
     panorama.load();

@@ -1,12 +1,14 @@
+import { callbackTest } from '../../callback-test.js';
 import test from 'ava';
-import { GoogleStreetviewPanorama } from '../../../src/panorama/GoogleStreetviewPanorama';
+import { GoogleStreetviewPanorama } from '../../../src/panorama/GoogleStreetviewPanorama.js';
 
 const panoId = 'JmSoPsBPhqWvaBmOqfFzgA';
 
-test.cb('Get Photos From Street View', t => {
+callbackTest(test, 'Get Photos From Street View', (t, done) => {
+    const end = () => { t.pass(); done(); };
     const panorama = new GoogleStreetviewPanorama( panoId );
     panorama.addEventListener( 'load', () => {
-        t.end();
+        end();
     } );
     panorama.load();
 });

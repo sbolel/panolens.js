@@ -1,17 +1,17 @@
-import { MODES, CONTROLS } from '../Constants';
-import { OrbitControls } from '../lib/controls/OrbitControls';
-import { DeviceOrientationControls } from '../lib/controls/DeviceOrientationControls';
-import { CardboardEffect } from '../lib/effects/CardboardEffect';
-import { StereoEffect } from '../lib/effects/StereoEffect';
-import { Widget } from '../widget/Widget';
-import { Reticle } from '../interface/Reticle';
-import { Infospot } from '../infospot/Infospot';
-import { DataImage } from '../DataImage';
-import { Panorama } from '../panorama/Panorama';
-import { VideoPanorama } from '../panorama/VideoPanorama';
-import { CameraPanorama } from '../panorama/CameraPanorama';
+import { MODES, CONTROLS } from '../Constants.js';
+import { OrbitControls } from '../lib/controls/OrbitControls.js';
+import { DeviceOrientationControls } from '../lib/controls/DeviceOrientationControls.js';
+import { CardboardEffect } from '../lib/effects/CardboardEffect.js';
+import { StereoEffect } from '../lib/effects/StereoEffect.js';
+import { Widget } from '../widget/Widget.js';
+import { Reticle } from '../interface/Reticle.js';
+import { Infospot } from '../infospot/Infospot.js';
+import { DataImage } from '../DataImage.js';
+import { Panorama } from '../panorama/Panorama.js';
+import { VideoPanorama } from '../panorama/VideoPanorama.js';
+import { CameraPanorama } from '../panorama/CameraPanorama.js';
 import * as THREE from 'three';
-import TWEEN from '@tweenjs/tween.js';
+import TWEEN from '../Tween.js';
 
 /**
  * @classdesc Viewer contains pre-defined scene, camera and renderer
@@ -1053,9 +1053,9 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
      */
     checkSpriteInViewport: function ( sprite ) {
 
-        this.camera.matrixWorldInverse.getInverse( this.camera.matrixWorld );
+        this.camera.matrixWorldInverse.copy( this.camera.matrixWorld ).invert();
         this.cameraViewProjectionMatrix.multiplyMatrices( this.camera.projectionMatrix, this.camera.matrixWorldInverse );
-        this.cameraFrustum.setFromMatrix( this.cameraViewProjectionMatrix );
+        this.cameraFrustum.setFromProjectionMatrix( this.cameraViewProjectionMatrix );
 
         return sprite.visible && this.cameraFrustum.intersectsSprite( sprite );
 
@@ -2059,7 +2059,7 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
 
         function loadViewIndicator ( asyncEvent ) {
 
-            if ( asyncEvent.loaded === 0 ) return;
+            if ( !asyncEvent.target.responseXML ) return;
 
             const viewIndicatorDiv = asyncEvent.target.responseXML.documentElement;
             viewIndicatorDiv.style.width = scope.viewIndicatorSize + 'px';
@@ -2077,8 +2077,8 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
             const setIndicatorD = function () {
 
                 scope.radius = scope.viewIndicatorSize * 0.225;
-                scope.currentPanoAngle = scope.camera.rotation.y - THREE.Math.degToRad( 90 );
-                scope.fovAngle = THREE.Math.degToRad( scope.camera.fov ) ;
+                scope.currentPanoAngle = scope.camera.rotation.y - THREE.MathUtils.degToRad( 90 );
+                scope.fovAngle = THREE.MathUtils.degToRad( scope.camera.fov ) ;
                 scope.leftAngle = -scope.currentPanoAngle - scope.fovAngle / 2;
                 scope.rightAngle = -scope.currentPanoAngle + scope.fovAngle / 2;
                 scope.leftX = scope.radius * Math.cos( scope.leftAngle );

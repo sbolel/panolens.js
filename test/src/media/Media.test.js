@@ -1,11 +1,12 @@
+import { callbackTest } from '../../callback-test.js';
 import test from 'ava';
 import * as THREE from 'three';
-import { Media } from '../../../src/media/Media';
+import { Media } from '../../../src/media/Media.js';
 
 const container = document.createElement( 'div' );
 const scene = new THREE.Scene();
 
-test.cb('Start Streaming', t => {
+callbackTest(test, 'Start Streaming', (t, end) => {
     const media = new Media();
     media.setContainer( container );
     media.setScene( scene );
@@ -14,11 +15,11 @@ test.cb('Start Streaming', t => {
         t.truthy(media.stream);
         t.true(media.stream.active);
         media.switchNextVideoDevice();
-        t.end();
+        end();
     }, 1000);
 });
 
-test.cb( 'Stop Streaming', t => {
+callbackTest(test, 'Stop Streaming', (t, end) => {
     const media = new Media();
     media.setContainer( container );
     media.setScene( scene );
@@ -26,11 +27,11 @@ test.cb( 'Stop Streaming', t => {
     setTimeout( () => {
         media.stop();
         t.falsy(media.stream);
-        t.end();
+        end();
     }, 1000);
 });
 
-test.cb('Change Window Size after Start', t => {
+callbackTest(test, 'Change Window Size after Start', (t, end) => {
     const media = new Media();
     media.setContainer( container );
     media.setScene( scene );
@@ -45,11 +46,11 @@ test.cb('Change Window Size after Start', t => {
         container.clientHeight = 1920;
         media.onWindowResize();
         t.is(texture.repeat.x, 1);
-        t.end();
+        end();
     }, 1000);
 });
 
-test.cb('Play and Pause', t => {
+callbackTest(test, 'Play and Pause', (t, end) => {
     const media = new Media();
     media.setContainer( container );
     media.setScene( scene );
@@ -59,6 +60,6 @@ test.cb('Play and Pause', t => {
         t.false(media.element.paused);
         media.pauseVideo();
         t.true(media.element.paused);
-        t.end();
+        end();
     }, 1000);
 });

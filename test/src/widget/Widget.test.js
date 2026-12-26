@@ -1,7 +1,8 @@
+import { callbackTest } from '../../callback-test.js';
 import test from 'ava';
-import { Widget } from '../../../src/widget/Widget';
-import { DataImage } from '../../../src/DataImage';
-import { CONTROLS } from '../../../src/Constants';
+import { Widget } from '../../../src/widget/Widget.js';
+import { DataImage } from '../../../src/DataImage.js';
+import { CONTROLS } from '../../../src/Constants.js';
 
 const fullscreenSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || document.mozFullScreenEnabled || document.msFullscreenEnabled);
 const commonEventProperties = { preventDefault: () => {}, stopPropagation: () => {} };
@@ -61,7 +62,7 @@ test('Buttons Click Events - Fullscreen', t => {
     document.fullscreenEnabled = false;
 });
 
-test.cb('Buttons Click Events - Video Control', t => {
+callbackTest(test, 'Buttons Click Events - Video Control', (t, end) => {
     const container = document.createElement( 'div' );
     const dispatchMouseUp = () => { container.dispatchEvent( mouseupEvent ); };
     const dispatchMouseMove = () => { container.dispatchEvent( mousemoveEvent ); };
@@ -83,12 +84,12 @@ test.cb('Buttons Click Events - Video Control', t => {
         dispatchMouseMove();
         window.requestAnimationFrame( () => {
             dispatchMouseUp();
-            t.end();
+            end();
         } );
     } );
 });
 
-test.cb('Menu Interaction', t => {
+callbackTest(test, 'Menu Interaction', (t, end) => {
     const container = document.createElement( 'div' );
     const widget = new Widget( container );
     widget.addControlBar();
@@ -102,7 +103,7 @@ test.cb('Menu Interaction', t => {
     widget.addEventListener( 'panolens-viewer-handler', ({ method, data }) => {
         t.is(method, 'enableControl');
         t.is(data, CONTROLS.DEVICEORIENTATION);
-        t.end();
+        end();
     } );
     setTimeout(() => {
         sensorItem.dispatchEvent( clickEvent );

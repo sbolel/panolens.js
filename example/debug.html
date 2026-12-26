@@ -42,13 +42,14 @@
 
   <body>
 
-  <script src="../node_modules/three/build/three.min.js"></script>
-  <script src="../build/panolens.js"></script>
+  <script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js"}}</script>
 
 
   <div id="panolens-separate-container"></div>
 
-    <script>
+    <script type="module">
+      import * as PANOLENS from '../build/panolens.module.js';
+      import * as THREE from 'three';
 
       const empty = new PANOLENS.EmptyPanorama();
       const image = new PANOLENS.ImagePanorama( 'asset/textures/equirectangular/road.jpg' );

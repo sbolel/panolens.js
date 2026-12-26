@@ -1,5 +1,5 @@
-import { Panorama } from './Panorama';
-import { CubeTextureLoader } from '../loaders/CubeTextureLoader';
+import { Panorama } from './Panorama.js';
+import { CubeTextureLoader } from '../loaders/CubeTextureLoader.js';
 import * as THREE from 'three';
 
 /**
@@ -7,32 +7,32 @@ import * as THREE from 'three';
  * @constructor
  * @param {array} images - Array of 6 urls to images, one for each side of the CubeTexture. The urls should be specified in the following order: pos-x, neg-x, pos-y, neg-y, pos-z, neg-z
  */
-function CubePanorama ( images = [] ){
+class CubePanorama extends Panorama {
+    constructor ( images = [] ) {
 
-    const edgeLength = 10000;
-    const shader = Object.assign( {}, THREE.ShaderLib[ 'cube' ] );
-    const geometry = new THREE.BoxBufferGeometry( edgeLength, edgeLength, edgeLength );
-    const material = new THREE.ShaderMaterial( {
+        const edgeLength = 10000;
+        const shader = Object.assign( {}, THREE.ShaderLib[ 'cube' ] );
+        const geometry = new THREE.BoxGeometry( edgeLength, edgeLength, edgeLength );
+        const material = new THREE.ShaderMaterial( {
 
-        fragmentShader: shader.fragmentShader,
-        vertexShader: shader.vertexShader,
-        uniforms: shader.uniforms,
-        side: THREE.BackSide,
-        transparent: true
+            fragmentShader: shader.fragmentShader,
+            vertexShader: shader.vertexShader,
+            uniforms: THREE.UniformsUtils.clone( shader.uniforms ),
+            side: THREE.BackSide,
+            transparent: true
 
-    } );
+        } );
 
-    Panorama.call( this, geometry, material );
+        super( geometry, material );
 
-    this.images = images;
-    this.edgeLength = edgeLength;
-    this.material.uniforms.opacity.value = 0;
+        this.images = images;
+        this.edgeLength = edgeLength;
+        this.material.uniforms.opacity.value = 0;
 
+    }
 }
 
-CubePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
-
-    constructor: CubePanorama,
+Object.assign( CubePanorama.prototype, {
 
     /**
      * Load 6 images and bind listeners

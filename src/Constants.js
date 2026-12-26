@@ -1,4 +1,6 @@
-import { version, dependencies } from '../package.json';
+import metadata from '../package.json' with { type: 'json' };
+
+const { version, dependencies } = metadata;
 
 /**
  * REVISION

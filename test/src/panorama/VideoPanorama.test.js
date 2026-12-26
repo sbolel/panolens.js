@@ -1,17 +1,19 @@
+import { callbackTest } from '../../callback-test.js';
 import test from 'ava';
 import { join } from 'path';
-import { VideoPanorama } from '../../../src/panorama/VideoPanorama';
+import { VideoPanorama } from '../../../src/panorama/VideoPanorama.js';
 
 const localImageFolder = '../../../example/asset/textures/video';
-const videoURL = join( __dirname, localImageFolder, '1941-battle-low.mp4' );
+const videoURL = join( import.meta.dirname, localImageFolder, '1941-battle-low.mp4' );
 
-test.cb('Load Event', t => {
+callbackTest(test, 'Load Event', (t, done) => {
+    const end = () => { t.pass(); done(); };
     const panorama = new VideoPanorama( videoURL );
-    panorama.addEventListener( 'load', () => t.end() );
+    panorama.addEventListener( 'load', () => end() );
     panorama.load();
 });
 
-test.cb('Video Play and Pause', t => {
+callbackTest(test, 'Video Play and Pause', (t, end) => {
     const panorama = new VideoPanorama( videoURL );
     panorama.addEventListener( 'load', () => {
         const element = panorama.getVideoElement();
@@ -29,24 +31,24 @@ test.cb('Video Play and Pause', t => {
         t.false(panorama.isVideoPaused());
         panorama.resetVideo();
         t.is(element.currentTime, 0);
-        t.end();
+        end();
     } );
     panorama.load();
 });
 
-test.cb('Video AutoPlay', t => {
+callbackTest(test, 'Video AutoPlay', (t, end) => {
     const panorama = new VideoPanorama( videoURL, { autoplay: true } );
     panorama.addEventListener( 'load', () => {
         const percentage = 0.7;
         panorama.setVideoCurrentTime( { percentage } );
         panorama.resumeVideoProgress();
         t.false(panorama.isVideoPaused());
-        t.end();
+        end();
     } );
     panorama.load();
 });
 
-test.cb('Video Mute and Unmute', t => {
+callbackTest(test, 'Video Mute and Unmute', (t, end) => {
     const panorama = new VideoPanorama( videoURL );
     panorama.addEventListener( 'load', () => {
         t.true(panorama.isVideoMuted());
@@ -54,16 +56,17 @@ test.cb('Video Mute and Unmute', t => {
         t.false(panorama.isVideoMuted());
         panorama.muteVideo();
         t.true(panorama.isVideoMuted());
-        t.end();
+        end();
     } );
     panorama.load();
 });
 
-test.cb('Preloaded Video', t => {
+callbackTest(test, 'Preloaded Video', (t, done) => {
+    const end = () => { t.pass(); done(); };
     const videoElement = document.createElement( 'video' );
     videoElement.readyState = 3;
     const panorama = new VideoPanorama( videoURL, { videoElement } );
-    panorama.addEventListener( 'load', () => t.end() );
+    panorama.addEventListener( 'load', () => end() );
     panorama.load();
 });
 
@@ -88,13 +91,14 @@ test('Load Video on Mobile Browser without autoplay or muted', t => {
     global.userAgent = global.desktopUserAgent;
 });
 
-test.cb('Video Non Loopable Video', t => {
+callbackTest(test, 'Video Non Loopable Video', (t, done) => {
+    const end = () => { t.pass(); done(); };
     const panorama = new VideoPanorama( videoURL, { loop: false } );
 
     panorama.addEventListener( 'load', () => {
         panorama.playVideo();
         setTimeout( ()=> {
-            t.end();
+            end();
         }, 5000 )
     } );
     panorama.load();
@@ -106,25 +110,25 @@ test('Set Empty Video Texture', t => {
     t.falsy(panorama.material.map);
 });
 
-test.cb('Reset', t => {
+callbackTest(test, 'Reset', (t, end) => {
     const panorama = new VideoPanorama( videoURL );
     panorama.addEventListener( 'load', () => {
         panorama.reset();
         t.falsy(panorama.getVideoElement());
         panorama.dispatchEvent( { type: 'video-toggle' } );
-        t.end();
+        end();
     } );
     panorama.load();
 });
 
-test.cb('Dispose', t => {
+callbackTest(test, 'Dispose', (t, end) => {
     const panorama = new VideoPanorama( videoURL );
     panorama.addEventListener( 'load', () => {
         panorama.dispose();
         t.falsy(panorama.geometry);
         t.falsy(panorama.material);
         t.falsy(panorama.parent);
-        t.end();
+        end();
     } );
     panorama.load();
 });

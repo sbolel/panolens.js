@@ -1,5 +1,5 @@
 
-import { TextureLoader } from './TextureLoader';
+import { TextureLoader } from './TextureLoader.js';
 
 /**
  * @classdesc Google Street View Loader
@@ -35,25 +35,14 @@ function GoogleStreetviewLoader ( parameters = {} ) {
 
     let gl;
 
-    try {
+    const canvas = document.createElement( 'canvas' );
+    gl = canvas.getContext( 'webgl2' );
 
-        const canvas = document.createElement( 'canvas' );
-
-        gl = canvas.getContext( 'experimental-webgl' );
-
-        if( !gl ) {
-
-            gl = canvas.getContext( 'webgl' );
-
-        }
-
+    if ( gl ) {
+        const maxTextureSize = gl.getParameter( gl.MAX_TEXTURE_SIZE );
+        this.maxW = Math.max( maxTextureSize, this.maxW );
+        this.maxH = Math.max( maxTextureSize, this.maxH );
     }
-    catch ( error ) {
-
-    }
-
-    this.maxW = Math.max( gl.getParameter( gl.MAX_TEXTURE_SIZE ), this.maxW );
-    this.maxH = Math.max( gl.getParameter( gl.MAX_TEXTURE_SIZE ), this.maxH );
 
 }
 

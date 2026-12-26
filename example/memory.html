@@ -31,12 +31,12 @@
 
   <body>
 
-  <script src="../node_modules/three/build/three.min.js"></script>
-  <script src="../build/panolens.js"></script>
+  <script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js"}}</script>
 
   <div id="progress"></div>
 
-    <script>
+    <script type="module">
+      import * as PANOLENS from '../build/panolens.module.js';
 
       var panorama, viewer, images, index = 0, renewDuration = 10000;
 

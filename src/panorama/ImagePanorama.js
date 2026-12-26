@@ -1,5 +1,5 @@
-import { Panorama } from './Panorama';
-import { TextureLoader } from '../loaders/TextureLoader';
+import { Panorama } from './Panorama.js';
+import { TextureLoader } from '../loaders/TextureLoader.js';
 import * as THREE from 'three';
 
 /**
@@ -7,22 +7,22 @@ import * as THREE from 'three';
  * @constructor
  * @param {string} image - Image url or HTMLImageElement
  */
-function ImagePanorama ( image, _geometry, _material ) {
+class ImagePanorama extends Panorama {
+    constructor ( image, _geometry, _material ) {
 
-    const radius = 5000;
-    const geometry = _geometry || new THREE.SphereBufferGeometry( radius, 60, 40 );
-    const material = _material || new THREE.MeshBasicMaterial( { opacity: 0, transparent: true } );
+        const radius = 5000;
+        const geometry = _geometry || new THREE.SphereGeometry( radius, 60, 40 );
+        const material = _material || new THREE.MeshBasicMaterial( { opacity: 0, transparent: true } );
 
-    Panorama.call( this, geometry, material );
+        super( geometry, material );
 
-    this.src = image;
-    this.radius = radius;
+        this.src = image;
+        this.radius = radius;
 
+    }
 }
 
-ImagePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
-
-    constructor: ImagePanorama,
+Object.assign( ImagePanorama.prototype, {
 
     /**
      * Load image asset
@@ -61,6 +61,7 @@ ImagePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
     onLoad: function ( texture ) {
 
         texture.minFilter = texture.magFilter = THREE.LinearFilter;
+        texture.colorSpace = THREE.SRGBColorSpace;
         texture.needsUpdate = true;
 		
         this.updateTexture( texture );

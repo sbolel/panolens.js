@@ -1,7 +1,7 @@
-import { ImagePanorama } from './ImagePanorama';
-import { Infospot } from '../infospot/Infospot';
-import { CONTROLS } from '../Constants';
-import { StereographicShader } from '../shaders/StereographicShader';
+import { ImagePanorama } from './ImagePanorama.js';
+import { Infospot } from '../infospot/Infospot.js';
+import { CONTROLS } from '../Constants.js';
+import { StereographicShader } from '../shaders/StereographicShader.js';
 import * as THREE from 'three';
 
 /**
@@ -12,37 +12,34 @@ import * as THREE from 'three';
  * @param {number} [size=10000] - Size of plane geometry
  * @param {number} [ratio=0.5]  - Ratio of plane geometry's height against width
  */
-function LittlePlanet ( type = 'image', source, size = 10000, ratio = 0.5 ) {
+class LittlePlanet extends ImagePanorama {
+    constructor ( type = 'image', source, size = 10000, ratio = 0.5 ) {
 
-    if ( type === 'image' ) {
+        if ( type !== 'image' ) { throw new TypeError( 'LittlePlanet requires an image source type' ); }
+        super( source, LittlePlanet.prototype.createGeometry( size, ratio ), LittlePlanet.prototype.createMaterial( size ) );
 
-        ImagePanorama.call( this, source, this.createGeometry( size, ratio ), this.createMaterial( size ) );
+        this.size = size;
+        this.ratio = ratio;
+        this.EPS = 0.000001;
+        this.frameId = null;
+
+        this.dragging = false;
+        this.userMouse = new THREE.Vector2();
+
+        this.quatA = new THREE.Quaternion();
+        this.quatB = new THREE.Quaternion();
+        this.quatCur = new THREE.Quaternion();
+        this.quatSlerp = new THREE.Quaternion();
+
+        this.vectorX = new THREE.Vector3( 1, 0, 0 );
+        this.vectorY = new THREE.Vector3( 0, 1, 0 );
+
+        this.addEventListener( 'window-resize', this.onWindowResize );
 
     }
-
-    this.size = size;
-    this.ratio = ratio;
-    this.EPS = 0.000001;
-    this.frameId = null;
-
-    this.dragging = false;
-    this.userMouse = new THREE.Vector2();
-
-    this.quatA = new THREE.Quaternion();
-    this.quatB = new THREE.Quaternion();
-    this.quatCur = new THREE.Quaternion();
-    this.quatSlerp = new THREE.Quaternion();
-
-    this.vectorX = new THREE.Vector3( 1, 0, 0 );
-    this.vectorY = new THREE.Vector3( 0, 1, 0 );
-
-    this.addEventListener( 'window-resize', this.onWindowResize );
-
 }
 
-LittlePlanet.prototype = Object.assign( Object.create( ImagePanorama.prototype ), {
-
-    constructor: LittlePlanet,
+Object.assign( LittlePlanet.prototype, {
 
     add: function ( object ) {
 
@@ -70,13 +67,13 @@ LittlePlanet.prototype = Object.assign( Object.create( ImagePanorama.prototype )
 
     createGeometry: function ( size, ratio ) {
 
-        return new THREE.PlaneBufferGeometry( size, size * ratio );
+        return new THREE.PlaneGeometry( size, size * ratio );
 
     },
 
     createMaterial: function ( size ) {
 
-        const shader = Object.assign( {}, StereographicShader ), uniforms = shader.uniforms;
+        const shader = StereographicShader, uniforms = THREE.UniformsUtils.clone( shader.uniforms );
 
         uniforms.zoom.value = size;
         uniforms.opacity.value = 0.0;
@@ -167,8 +164,8 @@ LittlePlanet.prototype = Object.assign( Object.create( ImagePanorama.prototype )
             const x = ( event.clientX >= 0 ) ? event.clientX : event.touches[ 0 ].clientX;
             const y = ( event.clientY >= 0 ) ? event.clientY : event.touches[ 0 ].clientY;
 
-            const angleX = THREE.Math.degToRad( x - this.userMouse.x ) * 0.4;
-            const angleY = THREE.Math.degToRad( y - this.userMouse.y ) * 0.4;
+            const angleX = THREE.MathUtils.degToRad( x - this.userMouse.x ) * 0.4;
+            const angleY = THREE.MathUtils.degToRad( y - this.userMouse.y ) * 0.4;
 
             if ( this.dragging ) {
                 this.quatA.setFromAxisAngle( this.vectorY, angleX );

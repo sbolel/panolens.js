@@ -16,7 +16,7 @@ export class Panorama extends THREE.Mesh {
   active: boolean;
   infospotAnimation: TWEEN.Tween;
 
-  constructor(geometry?: THREE.Geometry, material?: THREE.Material);
+  constructor(geometry?: THREE.BufferGeometry, material?: THREE.Material);
 
   onClick(event?: PanoramaClickEvent): void;
 

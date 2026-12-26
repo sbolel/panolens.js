@@ -21,7 +21,7 @@ const ImageLoader = {
         // Enable cache
         THREE.Cache.enabled = true;
 
-        let cached, request, arrayBufferView, blob, urlCreator, image, reference;
+        let cached, request, urlCreator, image, reference;
 
         // Reference key
         for (let iconName in DataImage) {
@@ -72,10 +72,17 @@ const ImageLoader = {
 
         const onImageLoaded = () => {
 
-            urlCreator.revokeObjectURL(image.src);
-            onLoad(image);
+            if ( image.src.startsWith( 'blob:' ) ) { urlCreator.revokeObjectURL( image.src ); }
+            onLoad( image );
 
         };
+
+        const onRequestError = event => {
+            if ( image.src && image.src.startsWith( 'blob:' ) ) { urlCreator.revokeObjectURL( image.src ); }
+            THREE.Cache.remove( reference || url );
+            onError( event );
+        };
+        image.addEventListener( 'error', onRequestError, false );
 
         if (url.indexOf('data:') === 0) {
 
@@ -88,16 +95,8 @@ const ImageLoader = {
 
         request = new window.XMLHttpRequest();
         request.open('GET', url, true);
-        if (process.env.npm_lifecycle_event !== 'test') {
-            /* istanbul ignore next */
-            request.onreadystatechange = function () {
-                if (this.readyState === 4 && this.status >= 400) {
-                    onError();
-                }
-            };
-        }
         request.responseType = 'arraybuffer';
-        request.addEventListener( 'error', onError );
+        request.addEventListener( 'error', onRequestError );
         request.addEventListener( 'progress', event => {
 
             if  ( !event ) return;
@@ -112,13 +111,16 @@ const ImageLoader = {
 	
         } );
         
-        request.addEventListener( 'loadend', event => {
+        request.addEventListener( 'load', event => {
 
-            if  ( !event ) return;
-            const { currentTarget: { response } } = event;
+            const { currentTarget: { response, status } } = event;
+            if ( status >= 400 || !response ) {
+                onRequestError( event );
+                return;
+            }
 
-            arrayBufferView = new Uint8Array( response );
-            blob = new window.Blob( [ arrayBufferView ] );
+            const type = request.getResponseHeader( 'Content-Type' ) || '';
+            const blob = new window.Blob( [ response ], { type } );
 				
             image.addEventListener( 'load', onImageLoaded, false );
             image.src = urlCreator.createObjectURL( blob );

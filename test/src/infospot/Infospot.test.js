@@ -1,6 +1,6 @@
 import test from 'ava';
-import { Infospot } from '../../../src/infospot/Infospot';
-import { MODES } from '../../../src/Constants';
+import { Infospot } from '../../../src/infospot/Infospot.js';
+import { MODES } from '../../../src/Constants.js';
 
 const clientX = 100;
 const clientY = 200;

@@ -1,5 +1,5 @@
-import { ImagePanorama } from './ImagePanorama';
-import { GoogleStreetviewLoader } from '../loaders/GoogleStreetviewLoader';
+import { ImagePanorama } from './ImagePanorama.js';
+import { GoogleStreetviewLoader } from '../loaders/GoogleStreetviewLoader.js';
 import * as THREE from 'three';
 
 /**
@@ -9,23 +9,23 @@ import * as THREE from 'three';
  * @param {string} panoId - Panorama id from Google Streetview 
  * @param {string} [apiKey] - Google Street View API Key
  */
-function GoogleStreetviewPanorama ( panoId, apiKey ) {
+class GoogleStreetviewPanorama extends ImagePanorama {
+    constructor ( panoId, apiKey ) {
 
-    ImagePanorama.call( this );
+        super();
 
-    this.panoId = panoId;
+        this.panoId = panoId;
 
-    this.gsvLoader = null;
+        this.gsvLoader = null;
 
-    this.loadRequested = false;
+        this.loadRequested = false;
 
-    this.setupGoogleMapAPI( apiKey );
+        this.setupGoogleMapAPI( apiKey );
 
+    }
 }
 
-GoogleStreetviewPanorama.prototype = Object.assign( Object.create( ImagePanorama.prototype ), {
-
-    constructor: GoogleStreetviewPanorama,
+Object.assign( GoogleStreetviewPanorama.prototype, {
 
     /**
      * Load Google Street View by panorama id
