@@ -22,6 +22,7 @@ const CubeTextureLoader = {
 	   var texture, loaded, progress, all, loadings;
 
 	   texture = new THREE.CubeTexture( [] );
+        texture.colorSpace = THREE.SRGBColorSpace;
 
 	   loaded = 0;
 	   progress = {};

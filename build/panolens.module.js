@@ -1,6 +1,56 @@
-import { Cache, Texture, RGBFormat, RGBAFormat, CubeTexture, EventDispatcher, VideoTexture, LinearFilter, SpriteMaterial, Sprite, Color, CanvasTexture, DoubleSide, Vector3, Mesh, BackSide, Object3D, SphereBufferGeometry, MeshBasicMaterial, BufferGeometry, BufferAttribute, ShaderLib, BoxBufferGeometry, ShaderMaterial, Matrix4, Vector2, Quaternion, PlaneBufferGeometry, Math as Math$1, MOUSE, PerspectiveCamera, OrthographicCamera, Euler, Scene, StereoCamera, WebGLRenderTarget, NearestFilter, WebGLRenderer, Raycaster, Frustum, REVISION as REVISION$1 } from 'three';
+/*! @license Panolens.js and Tween.js
+The MIT License (MIT)
 
-const version="0.12.1";const dependencies={three:"^0.105.2"};
+Copyright (c) 2015-2019 Ray Chen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The MIT License
+
+Copyright (c) 2010-2012 Tween.js authors.
+
+Easing equations Copyright (c) 2001 Robert Penner http://robertpenner.com/easing/
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+import * as THREE from 'three';
+import { REVISION as REVISION$1, Mesh } from 'three';
+
+var metadata = {"version":"0.12.1","dependencies":{"three":"^0.188.0"}};
+
+const { version, dependencies } = metadata;
 
 /**
  * REVISION
@@ -16,7 +66,7 @@ const REVISION = version.split( '.' )[ 1 ];
  * @example PANOLENS.VERSION
  * @type {string} version
  */
-const VERSION = version;
+const VERSION$1 = version;
 
 /**
  * THREEJS REVISION
@@ -55,6 +105,26 @@ const CONTROLS = { ORBIT: 0, DEVICEORIENTATION: 1 };
 const MODES = { UNKNOWN: 0, NORMAL: 1, CARDBOARD: 2, STEREO: 3 };
 
 /**
+ * CONTROL_BUTTONS
+ * @module CONTROL_BUTTONS
+ * @example PANOLENS.VIEWER.CONTROL_BUTTONS
+ * @property {string} FULLSCREEN
+ * @property {string} SETTING
+ * @property {string} VIDEO
+ */
+const CONTROL_BUTTONS = { FULLSCREEN: 'fullscreen', SETTING: 'setting', VIDEO: 'video' };
+
+/**
+ * OUTPUTS
+ * @module OUTPUTS
+ * @example PANOLENS.VIEWER.OUTPUTS
+ * @property {string} NONE
+ * @property {string} CONSOLE
+ * @property {string} OVERLAY
+ */
+const OUTPUTS = { NONE: 'none', CONSOLE: 'console', OVERLAY: 'overlay' };
+
+/**
  * Data URI Images
  * @module DataImage
  * @example PANOLENS.DataImage.Info
@@ -70,7 +140,7 @@ const MODES = { UNKNOWN: 0, NORMAL: 1, CARDBOARD: 2, STEREO: 3 };
  * @property {string} Check Check Icon
  * @property {string} ViewIndicator View Indicator Icon
  */
-const DataImage = {
+const DataImage$1 = {
     Info: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAABmJLR0QAAAAAAAD5Q7t/AAAACXBIWXMAAABIAAAASABGyWs+AAAACXZwQWcAAABAAAAAQADq8/hgAAADBklEQVR42u2bP08UQRiHnzFaSYCI/xoksdBIqGwIiYWRUBISExpCQ0ej38FWOmlIKKhoMPEbaCxsrrHiYrQgOSlQEaICrT+LHSPZzNzt3s3c3Hn7lHvLzvv82L2dm30XKioqKgYY062BJF0HpoA7wARwBbhsPz4DjoEG8AnYNcZ8Sx1Op8IXJM1KWpdUV3nq9m9nJV1I7VNGfEzSM0mNNqR9NOwxx1L7NRMflbQm6SSgeJ4TO8Zoat+8/LKkg4jieQ4kLaf2RtKwpJ0uiufZkTScSn5S0l5C+b/sSZrstvyMpKPU5uc4kjTTjkvpeYCkaeA1/+7hvcIZMGuMqUULQNIU8Aa4ltrWwyHwyBizGzwASSPAe+B2assW7AH3jTE/i+xcZoa12Qfy2Bo3i+5cKABl99zF1GYlWFTBeULLS0DZrOsDcDNggTXgc27bLWA64BhfgHvGmB8dHUXZ1DM0S45xliKMs9bKr+klIOkqsBrwv9JtVq1DewEAT4Ch1BYdMGQdygeg7Df4SmqDAKyoyXpCszPgITCeuvoAjFuX0gE8jljUdv7bCtiOOJ7XpdUZ8L/gdXHOA5QtYH5NXXVgbrgWWn1nwFTqaiPgdPIFcDd1tRFwOl307DwRuZgXwLvctgfA04hjOp18AcReZ6sZY16e3yDpUuQxnU6+S2AkcjEpcDr1zxOXSPgCKLSa0mc4nXwB/EpdbQScTr4AGqmrjYDTyRfAx9TVRsDp5Aug8LJyH+F0cgZg58z11BUHpO5ruGh2G3ybuuqAeF2aBfAqddUB8bq0OgP2U1cegH3aOQOMMb+BrdTVB2DLupQLwLIOnKY26IBT6+ClaQDGmO/ARmqLDtiwDn7HVkcY+EdjNoTlCI+tYhO2iUppm6HKslPUq2qQKHpUe8AFsjaUXuUQWCgqXyoAG8IuME/WkNRrnAHzZfqDSgdgQ6gBc2Td3b3CMTBXtkOsIzTIjZLnQhjcVtlcEIPZLJ0LoVvt8s/Va+3yuSAG84UJRxB98cpM9dJURUVFxSDzBxKde4Lk3/h2AAAAAElFTkSuQmCC', 
     Arrow: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAABmJLR0QAAAAAAAD5Q7t/AAAACXBIWXMAAABIAAAASABGyWs+AAAACXZwQWcAAABAAAAAQADq8/hgAAADPklEQVR42u2bMUscQRiG30/SRaJEI1ZKUiRErNIELRUbQYSAnX8hpVUgkDYp0wgWVjYW+QcJaQzYpLojJIXhtDDEKBpj65ti58ixmdmb2ZvZ7+T2AUHudmfmeXf2bnb3O6CmpqZmgJGqOiI5AWAWwEMA0wDuArht3r4CcAagBeAbgIaI/NQOp1fhIZKLJN+SbDKcptl3keSQtk+I+BjJVyRbJaRdtEybY9p+ReKjJN+QvIwonufS9DGq7ZuXXyd5nFA8zzHJdW1vkLxDcrdC8Ty7JO9oyc+QPFCUb3NAcqZq+TmSp9rmHZySnCvjErwOIPkUwHv8+w7vF64ALIrIfrIASM4C+ADgnratgxMACyLSiB4AyREAnwE80LbswgGAJyJy4bNxyApr6wbIw4xxy3djrwCYfeeuaZsFsEbPdULXU4DZqusLgMkEA21P05EEbf8A8FhEzos28pkBLxLKL5s/r/M1kEkz9vKQHGeatf05yfmOfubNa7G5JDle5NhtBjwHMBz5yFwAWBaRT+0XzP8pZsKwcQiH2fX8Ycojb+kzxUw4ZJn7CSQXqpRPHMKCq7+iZJ71Mvdy/DftXSQ6HcJdSDaqPPKW/mPOBO+lcbvzCU35RCFM2PpwnQKzZQfdgfe0dxH5dLA6uQJ4pC2fIASrkyuA6X6QjxyC1ckVQNn7bNHlI4ZgdXIFUObiJJl8pBCsTjGfuIwA2Cv4FN7xbYjkjqsRAHuIePXoCiDF1Zk2VidXAL+1R5sAq5MrgJb2aBNgdXIF8FV7tAmwOrkCCFs73wysTtYATHFCU3vEEWm6Ci6KvgY/ao86Ik6XogDeaY86Ik6XbjPgSHvkEThCwQy45XpDRK5JbgN4GWkgUyR9H65MRQxgW0SunZ5FezK7pfwd8e8MV8UfAPdF5Jdrg8JrAbPjprZFD2wWyQP6j8ZSEufRmGlgQ9umBBvd5IOgbjFUKLu+XnWBhG+rpsFVZGUo/coJgFVf+aAATAgNACvICpL6jSsAKyH1QcEBmBD2ASwhq+7uF84ALIVWiPUEB7lQsiOEwS2VzQUxmMXSuRCqKpd/zX4rl88FMZg/mLAEcSN+MlP/aKqmpqZmkPkL0hSjwOpNKxwAAAAASUVORK5CYII=',
     FullscreenEnter: 'data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRkZGRkZGIiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICAgIDxwYXRoIGQ9Ik0wIDBoMjR2MjRIMHoiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik03IDE0SDV2NWg1di0ySDd2LTN6bS0yLTRoMlY3aDNWNUg1djV6bTEyIDdoLTN2Mmg1di01aC0ydjN6TTE0IDV2MmgzdjNoMlY1aC01eiIvPgo8L3N2Zz4=',
@@ -84,11 +154,13 @@ const DataImage = {
     ViewIndicator: 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiBpZD0idmlldy1pbmRpY2F0b3IiIGhlaWdodD0iMzAiIHdpZHRoPSIzMCIgdmlld0JveD0iLTIuNSAtMSAzMCAzMCI+Cgk8c3R5bGUgdHlwZT0idGV4dC9jc3MiPi5zdDB7c3Ryb2tlLXdpZHRoOjI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7ZmlsbDpub25lO30uc3Qxe3N0cm9rZS13aWR0aDo2O3N0cm9rZS1taXRlcmxpbWl0OjEwO30KCTwvc3R5bGU+Cgk8Zz4KCQk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNIDEyLjUgMCBBIDEyLjUgMTIuNSAwIDAgMCAtMTIuNSAwIEEgMTIuNSAxMi41IDAgMCAwIDEyLjUgMCIgdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsMSwxMywxNS41KSI+PC9wYXRoPgoJCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0gMTMgMCBMIDEwIDIgTCAxNiAyIFoiPjwvcGF0aD4KCQk8cGF0aCBjbGFzcz0ic3QyIiBkPSJNIDIgMCBBIDIgMiAwIDAgMCAtMiAwIEEgMiAyIDAgMCAwIDIgMCIgdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsMSwxMywxNS41KSI+PC9wYXRoPgoJCTxwYXRoIGNsYXNzPSJzdDEiIGlkPSJpbmRpY2F0b3IiIHRyYW5zZm9ybT0ibWF0cml4KDEsMCwwLDEsMTMsMTUuNSkiPjwvcGF0aD4KCTwvZz4KPC9zdmc+'
 };
 
+const pending = new WeakMap();
+
 /**
  * @module ImageLoader
  * @description Image loader with progress based on {@link https://github.com/mrdoob/three.js/blob/master/src/loaders/ImageLoader.js}
  */
-const ImageLoader = {
+const ImageLoader$1 = {
 
     /**
      * Load image
@@ -102,14 +174,14 @@ const ImageLoader = {
     load: function ( url, onLoad = () => {}, onProgress = () => {}, onError = () => {} ) {
 
         // Enable cache
-        Cache.enabled = true;
+        THREE.Cache.enabled = true;
 
-        let cached, request, arrayBufferView, blob, urlCreator, image, reference;
+        let cached, request, urlCreator, image, reference;
 
         // Reference key
-        for (let iconName in DataImage) {
+        for (let iconName in DataImage$1) {
 
-            if (DataImage.hasOwnProperty(iconName) && url === DataImage[iconName]) {
+            if (DataImage$1.hasOwnProperty(iconName) && url === DataImage$1[iconName]) {
 
                 reference = iconName;
 
@@ -117,39 +189,57 @@ const ImageLoader = {
 
         }
 
-        // Cached
-        cached = Cache.get(reference ? reference : url);
-
-        if (cached !== undefined) {
-
-            if (onLoad) {
-
-                setTimeout(function () {
-
-                    onProgress({loaded: 1, total: 1});
-                    onLoad(cached);
-
-                }, 0);
-
+        const key = reference || url;
+        cached = THREE.Cache.get( key );
+        if ( cached !== undefined ) {
+            const complete = () => {
+                onProgress( { loaded: 1, total: 1 } );
+                onLoad( cached );
+            };
+            const subscribers = pending.get( cached );
+            if ( subscribers ) {
+                subscribers.push( { onLoad: complete, onError } );
+            } else if ( cached.complete && cached.src ) {
+                setTimeout( complete, 0 );
+            } else {
+                cached.addEventListener( 'load', complete, { once: true } );
+                cached.addEventListener( 'error', onError, { once: true } );
             }
-
             return cached;
-
         }
 
-        // Construct a new XMLHttpRequest
         urlCreator = window.URL || window.webkitURL;
-        image = document.createElementNS('http://www.w3.org/1999/xhtml', 'img');
+        image = document.createElementNS( 'http://www.w3.org/1999/xhtml', 'img' );
+        pending.set( image, [ { onLoad, onError } ] );
+        THREE.Cache.add( key, image );
 
-        // Add to cache
-        Cache.add(reference ? reference : url, image);
-
-        const onImageLoaded = () => {
-
-            urlCreator.revokeObjectURL(image.src);
-            onLoad(image);
-
+        // The XHR may fail before the image has a src or emits its own event.
+        const finish = ( failed, event ) => {
+            const subscribers = pending.get( image );
+            if ( !subscribers ) { return; }
+            pending.delete( image );
+            image.removeEventListener( 'load', onImageLoaded );
+            image.removeEventListener( 'error', onRequestError );
+            if ( typeof image.src === 'string' && image.src.startsWith( 'blob:' ) ) {
+                urlCreator.revokeObjectURL( image.src );
+            }
+            if ( failed && THREE.Cache.get( key ) === image ) { THREE.Cache.remove( key ); }
+            // Finish every delivery before reporting exceptions to the event loop.
+            const errors = [];
+            for ( const subscriber of subscribers ) {
+                try {
+                    if ( failed ) { subscriber.onError( event ); }
+                    else { subscriber.onLoad( image ); }
+                } catch ( error ) {
+                    errors.push( error );
+                }
+            }
+            if ( errors.length === 1 ) { throw errors[ 0 ]; }
+            if ( errors.length > 1 ) { throw new AggregateError( errors, 'Image loader callbacks failed' ); }
         };
+        const onImageLoaded = () => finish( false );
+        const onRequestError = event => finish( true, event );
+        image.addEventListener( 'error', onRequestError, false );
 
         if (url.indexOf('data:') === 0) {
 
@@ -162,15 +252,10 @@ const ImageLoader = {
 
         request = new window.XMLHttpRequest();
         request.open('GET', url, true);
-        if (process.env.npm_lifecycle_event !== 'test') {
-            request.onreadystatechange = function () {
-                if (this.readyState === 4 && this.status >= 400) {
-                    onError();
-                }
-            };
-        }
         request.responseType = 'arraybuffer';
-        request.addEventListener( 'error', onError );
+        for ( const event of [ 'error', 'timeout', 'abort' ] ) {
+            request.addEventListener( event, onRequestError );
+        }
         request.addEventListener( 'progress', event => {
 
             if  ( !event ) return;
@@ -185,13 +270,16 @@ const ImageLoader = {
 	
         } );
         
-        request.addEventListener( 'loadend', event => {
+        request.addEventListener( 'load', event => {
 
-            if  ( !event ) return;
-            const { currentTarget: { response } } = event;
+            const { currentTarget: { response, status } } = event;
+            if ( status >= 400 || !response ) {
+                onRequestError( event );
+                return;
+            }
 
-            arrayBufferView = new Uint8Array( response );
-            blob = new window.Blob( [ arrayBufferView ] );
+            const type = request.getResponseHeader( 'Content-Type' ) || '';
+            const blob = new window.Blob( [ response ], { type } );
 				
             image.addEventListener( 'load', onImageLoaded, false );
             image.src = urlCreator.createObjectURL( blob );
@@ -208,7 +296,7 @@ const ImageLoader = {
  * @module TextureLoader
  * @description Texture loader based on {@link https://github.com/mrdoob/three.js/blob/master/src/loaders/TextureLoader.js}
  */
-const TextureLoader = {
+const TextureLoader$1 = {
 
     /**
      * Load image texture
@@ -222,16 +310,13 @@ const TextureLoader = {
      */
     load: function ( url, onLoad = () => {}, onProgress, onError ) {
 
-        var texture = new Texture(); 
+        var texture = new THREE.Texture();
 
-        ImageLoader.load( url, function ( image ) {
+        ImageLoader$1.load( url, function ( image ) {
 
             texture.image = image;
 
-            // JPEGs can't have an alpha channel, so memory can be saved by storing them as RGB.
-            const isJPEG = url.search( /\.(jpg|jpeg)$/ ) > 0 || url.search( /^data\:image\/jpeg/ ) === 0;
-
-            texture.format = isJPEG ? RGBFormat : RGBAFormat;
+            texture.colorSpace = THREE.SRGBColorSpace;
             texture.needsUpdate = true;
 
             onLoad( texture );
@@ -248,7 +333,7 @@ const TextureLoader = {
  * @module CubeTextureLoader
  * @description Cube Texture Loader based on {@link https://github.com/mrdoob/three.js/blob/master/src/loaders/CubeTextureLoader.js}
  */
-const CubeTextureLoader = {
+const CubeTextureLoader$1 = {
 
     /**
      * Load 6 images as a cube texture
@@ -264,7 +349,8 @@ const CubeTextureLoader = {
 
 	   var texture, loaded, progress, all, loadings;
 
-	   texture = new CubeTexture( [] );
+	   texture = new THREE.CubeTexture( [] );
+        texture.colorSpace = THREE.SRGBColorSpace;
 
 	   loaded = 0;
 	   progress = {};
@@ -272,7 +358,7 @@ const CubeTextureLoader = {
 
 	   urls.map( function ( url, index ) {
 
-		   ImageLoader.load( url, function ( image ) {
+		   ImageLoader$1.load( url, function ( image ) {
 
 			   texture.images[ index ] = image;
 
@@ -325,7 +411,7 @@ const CubeTextureLoader = {
  * @constructor
  * @param {object} [constraints={ video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: { exact: 'environment' } }, audio: false }]
  */
-function Media ( constraints ) {
+function Media$1 ( constraints ) {
 
     const defaultConstraints = { video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: { exact: 'environment' } }, audio: false };
 
@@ -340,7 +426,7 @@ function Media ( constraints ) {
     this.videoDeviceIndex = 0;
 
 }
-Media.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
+Media$1.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype ), {
 
     setContainer: function ( container ) {
 
@@ -584,12 +670,12 @@ Media.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
     createVideoTexture: function () {
 
         const video = this.element;
-        const texture = new VideoTexture( video );
+        const texture = new THREE.VideoTexture( video );
 
         texture.generateMipmaps = false;
-        texture.minFilter = LinearFilter;
-        texture.magFilter = LinearFilter;
-        texture.format = RGBFormat;
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.colorSpace = THREE.SRGBColorSpace;
         texture.center.set( 0.5, 0.5 );
 
         video.addEventListener( 'canplay', this.onWindowResize.bind( this ) );
@@ -673,39 +759,39 @@ Media.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
  * @param {number} [dwellTime=1500] - Duration for dwelling sequence to complete
  */
 
-function Reticle ( color = 0xffffff, autoSelect = true, dwellTime = 1500 ) {
+let Reticle$1 = class Reticle extends THREE.Sprite {
+    constructor ( color = 0xffffff, autoSelect = true, dwellTime = 1500 ) {
 
-    this.dpr = window.devicePixelRatio;
+        super( new THREE.SpriteMaterial( { color } ) );
 
-    const { canvas, context } = this.createCanvas();
-    const material = new SpriteMaterial( { color, map: this.createCanvasTexture( canvas ) } );
+        this.dpr = window.devicePixelRatio;
+        const { canvas, context } = this.createCanvas();
+        this.material.map = this.createCanvasTexture( canvas );
 
-    Sprite.call( this, material );
+        this.canvasWidth = canvas.width;
+        this.canvasHeight = canvas.height;
+        this.context = context;
+        this.color = color instanceof THREE.Color ? color : new THREE.Color( color );
 
-    this.canvasWidth = canvas.width;
-    this.canvasHeight = canvas.height;
-    this.context = context;
-    this.color = color instanceof Color ? color : new Color( color );    
+        this.autoSelect = autoSelect;
+        this.dwellTime = dwellTime;
+        this.rippleDuration = 500;
+        this.position.z = -10;
+        this.center.set( 0.5, 0.5 );
+        this.scale.set( 0.5, 0.5, 1 );
 
-    this.autoSelect = autoSelect;
-    this.dwellTime = dwellTime;
-    this.rippleDuration = 500;
-    this.position.z = -10;
-    this.center.set( 0.5, 0.5 );
-    this.scale.set( 0.5, 0.5, 1 );
+        this.startTimestamp = null;
+        this.timerId = null;
+        this.callback = null;
 
-    this.startTimestamp = null;
-    this.timerId = null;
-    this.callback = null;
+        this.frustumCulled = false;
 
-    this.frustumCulled = false;
+        this.updateCanvasArcByProgress( 0 );
 
-    this.updateCanvasArcByProgress( 0 );
+    }
+};
 
-}
-Reticle.prototype = Object.assign( Object.create( Sprite.prototype ), {
-
-    constructor: Reticle,
+Object.assign( Reticle$1.prototype, {
 
     /**
      * Set material color
@@ -715,7 +801,7 @@ Reticle.prototype = Object.assign( Object.create( Sprite.prototype ), {
      */
     setColor: function ( color ) {
 
-        this.material.color.copy( color instanceof Color ? color : new Color( color ) );
+        this.material.color.copy( color instanceof THREE.Color ? color : new THREE.Color( color ) );
 
     },
 
@@ -728,9 +814,9 @@ Reticle.prototype = Object.assign( Object.create( Sprite.prototype ), {
      */
     createCanvasTexture: function ( canvas ) {
 
-        const texture = new CanvasTexture( canvas );
-        texture.minFilter = LinearFilter;
-        texture.magFilter = LinearFilter;
+        const texture = new THREE.CanvasTexture( canvas );
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
         texture.generateMipmaps = false;
 
         return texture;
@@ -974,11 +1060,400 @@ Reticle.prototype = Object.assign( Object.create( Sprite.prototype ), {
 
 } );
 
-function createCommonjsModule(fn, module) {
-	return module = { exports: {} }, fn(module, module.exports), module.exports;
-}
+/**
+ * The Ease class provides a collection of easing functions for use with tween.js.
+ */
+var Easing = Object.freeze({
+    Linear: Object.freeze({
+        None: function (amount) {
+            return amount;
+        },
+        In: function (amount) {
+            return amount;
+        },
+        Out: function (amount) {
+            return amount;
+        },
+        InOut: function (amount) {
+            return amount;
+        },
+    }),
+    Quadratic: Object.freeze({
+        In: function (amount) {
+            return amount * amount;
+        },
+        Out: function (amount) {
+            return amount * (2 - amount);
+        },
+        InOut: function (amount) {
+            if ((amount *= 2) < 1) {
+                return 0.5 * amount * amount;
+            }
+            return -0.5 * (--amount * (amount - 2) - 1);
+        },
+    }),
+    Cubic: Object.freeze({
+        In: function (amount) {
+            return amount * amount * amount;
+        },
+        Out: function (amount) {
+            return --amount * amount * amount + 1;
+        },
+        InOut: function (amount) {
+            if ((amount *= 2) < 1) {
+                return 0.5 * amount * amount * amount;
+            }
+            return 0.5 * ((amount -= 2) * amount * amount + 2);
+        },
+    }),
+    Quartic: Object.freeze({
+        In: function (amount) {
+            return amount * amount * amount * amount;
+        },
+        Out: function (amount) {
+            return 1 - --amount * amount * amount * amount;
+        },
+        InOut: function (amount) {
+            if ((amount *= 2) < 1) {
+                return 0.5 * amount * amount * amount * amount;
+            }
+            return -0.5 * ((amount -= 2) * amount * amount * amount - 2);
+        },
+    }),
+    Quintic: Object.freeze({
+        In: function (amount) {
+            return amount * amount * amount * amount * amount;
+        },
+        Out: function (amount) {
+            return --amount * amount * amount * amount * amount + 1;
+        },
+        InOut: function (amount) {
+            if ((amount *= 2) < 1) {
+                return 0.5 * amount * amount * amount * amount * amount;
+            }
+            return 0.5 * ((amount -= 2) * amount * amount * amount * amount + 2);
+        },
+    }),
+    Sinusoidal: Object.freeze({
+        In: function (amount) {
+            return 1 - Math.sin(((1.0 - amount) * Math.PI) / 2);
+        },
+        Out: function (amount) {
+            return Math.sin((amount * Math.PI) / 2);
+        },
+        InOut: function (amount) {
+            return 0.5 * (1 - Math.sin(Math.PI * (0.5 - amount)));
+        },
+    }),
+    Exponential: Object.freeze({
+        In: function (amount) {
+            return amount === 0 ? 0 : Math.pow(1024, amount - 1);
+        },
+        Out: function (amount) {
+            return amount === 1 ? 1 : 1 - Math.pow(2, -10 * amount);
+        },
+        InOut: function (amount) {
+            if (amount === 0) {
+                return 0;
+            }
+            if (amount === 1) {
+                return 1;
+            }
+            if ((amount *= 2) < 1) {
+                return 0.5 * Math.pow(1024, amount - 1);
+            }
+            return 0.5 * (-Math.pow(2, -10 * (amount - 1)) + 2);
+        },
+    }),
+    Circular: Object.freeze({
+        In: function (amount) {
+            return 1 - Math.sqrt(1 - amount * amount);
+        },
+        Out: function (amount) {
+            return Math.sqrt(1 - --amount * amount);
+        },
+        InOut: function (amount) {
+            if ((amount *= 2) < 1) {
+                return -0.5 * (Math.sqrt(1 - amount * amount) - 1);
+            }
+            return 0.5 * (Math.sqrt(1 - (amount -= 2) * amount) + 1);
+        },
+    }),
+    Elastic: Object.freeze({
+        In: function (amount) {
+            if (amount === 0) {
+                return 0;
+            }
+            if (amount === 1) {
+                return 1;
+            }
+            return -Math.pow(2, 10 * (amount - 1)) * Math.sin((amount - 1.1) * 5 * Math.PI);
+        },
+        Out: function (amount) {
+            if (amount === 0) {
+                return 0;
+            }
+            if (amount === 1) {
+                return 1;
+            }
+            return Math.pow(2, -10 * amount) * Math.sin((amount - 0.1) * 5 * Math.PI) + 1;
+        },
+        InOut: function (amount) {
+            if (amount === 0) {
+                return 0;
+            }
+            if (amount === 1) {
+                return 1;
+            }
+            amount *= 2;
+            if (amount < 1) {
+                return -0.5 * Math.pow(2, 10 * (amount - 1)) * Math.sin((amount - 1.1) * 5 * Math.PI);
+            }
+            return 0.5 * Math.pow(2, -10 * (amount - 1)) * Math.sin((amount - 1.1) * 5 * Math.PI) + 1;
+        },
+    }),
+    Back: Object.freeze({
+        In: function (amount) {
+            var s = 1.70158;
+            return amount === 1 ? 1 : amount * amount * ((s + 1) * amount - s);
+        },
+        Out: function (amount) {
+            var s = 1.70158;
+            return amount === 0 ? 0 : --amount * amount * ((s + 1) * amount + s) + 1;
+        },
+        InOut: function (amount) {
+            var s = 1.70158 * 1.525;
+            if ((amount *= 2) < 1) {
+                return 0.5 * (amount * amount * ((s + 1) * amount - s));
+            }
+            return 0.5 * ((amount -= 2) * amount * ((s + 1) * amount + s) + 2);
+        },
+    }),
+    Bounce: Object.freeze({
+        In: function (amount) {
+            return 1 - Easing.Bounce.Out(1 - amount);
+        },
+        Out: function (amount) {
+            if (amount < 1 / 2.75) {
+                return 7.5625 * amount * amount;
+            }
+            else if (amount < 2 / 2.75) {
+                return 7.5625 * (amount -= 1.5 / 2.75) * amount + 0.75;
+            }
+            else if (amount < 2.5 / 2.75) {
+                return 7.5625 * (amount -= 2.25 / 2.75) * amount + 0.9375;
+            }
+            else {
+                return 7.5625 * (amount -= 2.625 / 2.75) * amount + 0.984375;
+            }
+        },
+        InOut: function (amount) {
+            if (amount < 0.5) {
+                return Easing.Bounce.In(amount * 2) * 0.5;
+            }
+            return Easing.Bounce.Out(amount * 2 - 1) * 0.5 + 0.5;
+        },
+    }),
+    generatePow: function (power) {
+        if (power === void 0) { power = 4; }
+        power = power < Number.EPSILON ? Number.EPSILON : power;
+        power = power > 10000 ? 10000 : power;
+        return {
+            In: function (amount) {
+                return Math.pow(amount, power);
+            },
+            Out: function (amount) {
+                return 1 - Math.pow((1 - amount), power);
+            },
+            InOut: function (amount) {
+                if (amount < 0.5) {
+                    return Math.pow((amount * 2), power) / 2;
+                }
+                return (1 - Math.pow((2 - amount * 2), power)) / 2 + 0.5;
+            },
+        };
+    },
+});
 
-var Tween = createCommonjsModule(function (module, exports) {
+var now = function () { return performance.now(); };
+
+/**
+ * Controlling groups of tweens
+ *
+ * Using the TWEEN singleton to manage your tweens can cause issues in large apps with many components.
+ * In these cases, you may want to create your own smaller groups of tween
+ */
+var Group$1 = /** @class */ (function () {
+    function Group() {
+        var tweens = [];
+        for (var _i = 0; _i < arguments.length; _i++) {
+            tweens[_i] = arguments[_i];
+        }
+        this._tweens = {};
+        this._tweensAddedDuringUpdate = {};
+        this.add.apply(this, tweens);
+    }
+    Group.prototype.getAll = function () {
+        var _this = this;
+        return Object.keys(this._tweens).map(function (tweenId) { return _this._tweens[tweenId]; });
+    };
+    Group.prototype.removeAll = function () {
+        this._tweens = {};
+    };
+    Group.prototype.add = function () {
+        var _a;
+        var tweens = [];
+        for (var _i = 0; _i < arguments.length; _i++) {
+            tweens[_i] = arguments[_i];
+        }
+        for (var _b = 0, tweens_1 = tweens; _b < tweens_1.length; _b++) {
+            var tween = tweens_1[_b];
+            // Remove from any other group first, a tween can only be in one group at a time.
+            // @ts-expect-error library internal access
+            (_a = tween._group) === null || _a === void 0 ? void 0 : _a.remove(tween);
+            // @ts-expect-error library internal access
+            tween._group = this;
+            this._tweens[tween.getId()] = tween;
+            this._tweensAddedDuringUpdate[tween.getId()] = tween;
+        }
+    };
+    Group.prototype.remove = function () {
+        var tweens = [];
+        for (var _i = 0; _i < arguments.length; _i++) {
+            tweens[_i] = arguments[_i];
+        }
+        for (var _a = 0, tweens_2 = tweens; _a < tweens_2.length; _a++) {
+            var tween = tweens_2[_a];
+            // @ts-expect-error library internal access
+            tween._group = undefined;
+            delete this._tweens[tween.getId()];
+            delete this._tweensAddedDuringUpdate[tween.getId()];
+        }
+    };
+    /** Return true if all tweens in the group are not paused or playing. */
+    Group.prototype.allStopped = function () {
+        return this.getAll().every(function (tween) { return !tween.isPlaying(); });
+    };
+    Group.prototype.update = function (time, preserve) {
+        if (time === void 0) { time = now(); }
+        if (preserve === void 0) { preserve = true; }
+        var tweenIds = Object.keys(this._tweens);
+        if (tweenIds.length === 0)
+            return;
+        // Tweens are updated in "batches". If you add a new tween during an
+        // update, then the new tween will be updated in the next batch.
+        // If you remove a tween during an update, it may or may not be updated.
+        // However, if the removed tween was added during the current batch,
+        // then it will not be updated.
+        while (tweenIds.length > 0) {
+            this._tweensAddedDuringUpdate = {};
+            for (var i = 0; i < tweenIds.length; i++) {
+                var tween = this._tweens[tweenIds[i]];
+                var autoStart = !preserve;
+                if (tween && tween.update(time, autoStart) === false && !preserve)
+                    this.remove(tween);
+            }
+            tweenIds = Object.keys(this._tweensAddedDuringUpdate);
+        }
+    };
+    return Group;
+}());
+
+/**
+ *
+ */
+var Interpolation = {
+    Linear: function (v, k) {
+        var m = v.length - 1;
+        var f = m * k;
+        var i = Math.floor(f);
+        var fn = Interpolation.Utils.Linear;
+        if (k < 0) {
+            return fn(v[0], v[1], f);
+        }
+        if (k > 1) {
+            return fn(v[m], v[m - 1], m - f);
+        }
+        return fn(v[i], v[i + 1 > m ? m : i + 1], f - i);
+    },
+    Bezier: function (v, k) {
+        var b = 0;
+        var n = v.length - 1;
+        var pw = Math.pow;
+        var bn = Interpolation.Utils.Bernstein;
+        for (var i = 0; i <= n; i++) {
+            b += pw(1 - k, n - i) * pw(k, i) * v[i] * bn(n, i);
+        }
+        return b;
+    },
+    CatmullRom: function (v, k) {
+        var m = v.length - 1;
+        var f = m * k;
+        var i = Math.floor(f);
+        var fn = Interpolation.Utils.CatmullRom;
+        if (v[0] === v[m]) {
+            if (k < 0) {
+                i = Math.floor((f = m * (1 + k)));
+            }
+            return fn(v[(i - 1 + m) % m], v[i], v[(i + 1) % m], v[(i + 2) % m], f - i);
+        }
+        else {
+            if (k < 0) {
+                return v[0] - (fn(v[0], v[0], v[1], v[1], -f) - v[0]);
+            }
+            if (k > 1) {
+                return v[m] - (fn(v[m], v[m], v[m - 1], v[m - 1], f - m) - v[m]);
+            }
+            return fn(v[i ? i - 1 : 0], v[i], v[m < i + 1 ? m : i + 1], v[m < i + 2 ? m : i + 2], f - i);
+        }
+    },
+    Utils: {
+        Linear: function (p0, p1, t) {
+            return (p1 - p0) * t + p0;
+        },
+        Bernstein: function (n, i) {
+            var fc = Interpolation.Utils.Factorial;
+            return fc(n) / fc(i) / fc(n - i);
+        },
+        Factorial: (function () {
+            var a = [1];
+            return function (n) {
+                var s = 1;
+                if (a[n]) {
+                    return a[n];
+                }
+                for (var i = n; i > 1; i--) {
+                    s *= i;
+                }
+                a[n] = s;
+                return s;
+            };
+        })(),
+        CatmullRom: function (p0, p1, p2, p3, t) {
+            var v0 = (p2 - p0) * 0.5;
+            var v1 = (p3 - p1) * 0.5;
+            var t2 = t * t;
+            var t3 = t * t2;
+            return (2 * p1 - 2 * p2 + v0 + v1) * t3 + (-3 * p1 + 3 * p2 - 2 * v0 - v1) * t2 + v0 * t + p1;
+        },
+    },
+};
+
+/**
+ * Utils
+ */
+var Sequence = /** @class */ (function () {
+    function Sequence() {
+    }
+    Sequence.nextId = function () {
+        return Sequence._nextId++;
+    };
+    Sequence._nextId = 0;
+    return Sequence;
+}());
+
+var mainGroup = new Group$1();
+
 /**
  * Tween.js - Licensed under the MIT license
  * https://github.com/tweenjs/tween.js
@@ -987,921 +1462,1096 @@ var Tween = createCommonjsModule(function (module, exports) {
  * See https://github.com/tweenjs/tween.js/graphs/contributors for the full list of contributors.
  * Thank you all, you're awesome!
  */
+var Tween$1 = /** @class */ (function () {
+    function Tween(object, group) {
+        this._isPaused = false;
+        this._pauseStart = 0;
+        this._valuesStart = {};
+        this._valuesEnd = {};
+        this._valuesStartRepeat = {};
+        this._duration = 1000;
+        this._isDynamic = false;
+        this._initialRepeat = 0;
+        this._repeat = 0;
+        this._yoyo = false;
+        this._isPlaying = false;
+        this._reversed = false;
+        this._delayTime = 0;
+        this._startTime = 0;
+        this._easingFunction = Easing.Linear.None;
+        this._interpolationFunction = Interpolation.Linear;
+        // eslint-disable-next-line
+        this._chainedTweens = [];
+        this._onStartCallbackFired = false;
+        this._onEveryStartCallbackFired = false;
+        this._id = Sequence.nextId();
+        this._isChainStopped = false;
+        this._propertiesAreSetUp = false;
+        this._goToEnd = false;
+        this._object = object;
+        if (typeof group === 'object') {
+            this._group = group;
+            group.add(this);
+        }
+        // Use "true" to restore old behavior (will be removed in future release).
+        else if (group === true) {
+            this._group = mainGroup;
+            mainGroup.add(this);
+        }
+    }
+    Tween.prototype.getId = function () {
+        return this._id;
+    };
+    Tween.prototype.isPlaying = function () {
+        return this._isPlaying;
+    };
+    Tween.prototype.isPaused = function () {
+        return this._isPaused;
+    };
+    Tween.prototype.getDuration = function () {
+        return this._duration;
+    };
+    Tween.prototype.to = function (target, duration) {
+        if (duration === void 0) { duration = 1000; }
+        if (this._isPlaying)
+            throw new Error('Can not call Tween.to() while Tween is already started or paused. Stop the Tween first.');
+        this._valuesEnd = target;
+        this._propertiesAreSetUp = false;
+        this._duration = duration < 0 ? 0 : duration;
+        return this;
+    };
+    Tween.prototype.duration = function (duration) {
+        if (duration === void 0) { duration = 1000; }
+        this._duration = duration < 0 ? 0 : duration;
+        return this;
+    };
+    Tween.prototype.dynamic = function (dynamic) {
+        if (dynamic === void 0) { dynamic = false; }
+        this._isDynamic = dynamic;
+        return this;
+    };
+    Tween.prototype.start = function (time, overrideStartingValues) {
+        if (time === void 0) { time = now(); }
+        if (overrideStartingValues === void 0) { overrideStartingValues = false; }
+        if (this._isPlaying) {
+            return this;
+        }
+        this._repeat = this._initialRepeat;
+        if (this._reversed) {
+            // If we were reversed (f.e. using the yoyo feature) then we need to
+            // flip the tween direction back to forward.
+            this._reversed = false;
+            for (var property in this._valuesStartRepeat) {
+                this._swapEndStartRepeatValues(property);
+                this._valuesStart[property] = this._valuesStartRepeat[property];
+            }
+        }
+        this._isPlaying = true;
+        this._isPaused = false;
+        this._onStartCallbackFired = false;
+        this._onEveryStartCallbackFired = false;
+        this._isChainStopped = false;
+        this._startTime = time;
+        this._startTime += this._delayTime;
+        if (!this._propertiesAreSetUp || overrideStartingValues) {
+            this._propertiesAreSetUp = true;
+            // If dynamic is not enabled, clone the end values instead of using the passed-in end values.
+            if (!this._isDynamic) {
+                var tmp = {};
+                for (var prop in this._valuesEnd)
+                    tmp[prop] = this._valuesEnd[prop];
+                this._valuesEnd = tmp;
+            }
+            this._setupProperties(this._object, this._valuesStart, this._valuesEnd, this._valuesStartRepeat, overrideStartingValues);
+        }
+        return this;
+    };
+    Tween.prototype.startFromCurrentValues = function (time) {
+        return this.start(time, true);
+    };
+    Tween.prototype._setupProperties = function (_object, _valuesStart, _valuesEnd, _valuesStartRepeat, overrideStartingValues) {
+        for (var property in _valuesEnd) {
+            var startValue = _object[property];
+            var startValueIsArray = Array.isArray(startValue);
+            var propType = startValueIsArray ? 'array' : typeof startValue;
+            var isInterpolationList = !startValueIsArray && Array.isArray(_valuesEnd[property]);
+            // If `to()` specifies a property that doesn't exist in the source object,
+            // we should not set that property in the object
+            if (propType === 'undefined' || propType === 'function') {
+                continue;
+            }
+            // Check if an Array was provided as property value
+            if (isInterpolationList) {
+                var endValues = _valuesEnd[property];
+                if (endValues.length === 0) {
+                    continue;
+                }
+                // Handle an array of relative values.
+                // Creates a local copy of the Array with the start value at the front
+                var temp = [startValue];
+                for (var i = 0, l = endValues.length; i < l; i += 1) {
+                    var value = this._handleRelativeValue(startValue, endValues[i]);
+                    if (isNaN(value)) {
+                        isInterpolationList = false;
+                        console.warn('Found invalid interpolation list. Skipping.');
+                        break;
+                    }
+                    temp.push(value);
+                }
+                if (isInterpolationList) {
+                    // if (_valuesStart[property] === undefined) { // handle end values only the first time. NOT NEEDED? setupProperties is now guarded by _propertiesAreSetUp.
+                    _valuesEnd[property] = temp;
+                    // }
+                }
+            }
+            // handle the deepness of the values
+            if ((propType === 'object' || startValueIsArray) && startValue && !isInterpolationList) {
+                _valuesStart[property] = startValueIsArray ? [] : {};
+                var nestedObject = startValue;
+                for (var prop in nestedObject) {
+                    _valuesStart[property][prop] = nestedObject[prop];
+                }
+                // TODO? repeat nested values? And yoyo? And array values?
+                _valuesStartRepeat[property] = startValueIsArray ? [] : {};
+                var endValues = _valuesEnd[property];
+                // If dynamic is not enabled, clone the end values instead of using the passed-in end values.
+                if (!this._isDynamic) {
+                    var tmp = {};
+                    for (var prop in endValues)
+                        tmp[prop] = endValues[prop];
+                    _valuesEnd[property] = endValues = tmp;
+                }
+                this._setupProperties(nestedObject, _valuesStart[property], endValues, _valuesStartRepeat[property], overrideStartingValues);
+            }
+            else {
+                // Save the starting value, but only once unless override is requested.
+                if (typeof _valuesStart[property] === 'undefined' || overrideStartingValues) {
+                    _valuesStart[property] = startValue;
+                }
+                if (!startValueIsArray) {
+                    // eslint-disable-next-line
+                    // @ts-ignore FIXME?
+                    _valuesStart[property] *= 1.0; // Ensures we're using numbers, not strings
+                }
+                if (isInterpolationList) {
+                    // eslint-disable-next-line
+                    // @ts-ignore FIXME?
+                    _valuesStartRepeat[property] = _valuesEnd[property].slice().reverse();
+                }
+                else {
+                    _valuesStartRepeat[property] = _valuesStart[property] || 0;
+                }
+            }
+        }
+    };
+    Tween.prototype.stop = function () {
+        if (!this._isChainStopped) {
+            this._isChainStopped = true;
+            this.stopChainedTweens();
+        }
+        if (!this._isPlaying) {
+            return this;
+        }
+        this._isPlaying = false;
+        this._isPaused = false;
+        if (this._onStopCallback) {
+            this._onStopCallback(this._object);
+        }
+        return this;
+    };
+    Tween.prototype.end = function () {
+        this._goToEnd = true;
+        this.update(this._startTime + this._duration);
+        return this;
+    };
+    Tween.prototype.pause = function (time) {
+        if (time === void 0) { time = now(); }
+        if (this._isPaused || !this._isPlaying) {
+            return this;
+        }
+        this._isPaused = true;
+        this._pauseStart = time;
+        return this;
+    };
+    Tween.prototype.resume = function (time) {
+        if (time === void 0) { time = now(); }
+        if (!this._isPaused || !this._isPlaying) {
+            return this;
+        }
+        this._isPaused = false;
+        this._startTime += time - this._pauseStart;
+        this._pauseStart = 0;
+        return this;
+    };
+    Tween.prototype.stopChainedTweens = function () {
+        for (var i = 0, numChainedTweens = this._chainedTweens.length; i < numChainedTweens; i++) {
+            this._chainedTweens[i].stop();
+        }
+        return this;
+    };
+    Tween.prototype.group = function (group) {
+        if (!group) {
+            console.warn('tween.group() without args has been removed, use group.add(tween) instead.');
+            return this;
+        }
+        group.add(this);
+        return this;
+    };
+    /**
+     * Removes the tween from whichever group it is in.
+     */
+    Tween.prototype.remove = function () {
+        var _a;
+        (_a = this._group) === null || _a === void 0 ? void 0 : _a.remove(this);
+        return this;
+    };
+    Tween.prototype.delay = function (amount) {
+        if (amount === void 0) { amount = 0; }
+        this._delayTime = amount;
+        return this;
+    };
+    Tween.prototype.repeat = function (times) {
+        if (times === void 0) { times = 0; }
+        this._initialRepeat = times;
+        this._repeat = times;
+        return this;
+    };
+    Tween.prototype.repeatDelay = function (amount) {
+        this._repeatDelayTime = amount;
+        return this;
+    };
+    Tween.prototype.yoyo = function (yoyo) {
+        if (yoyo === void 0) { yoyo = false; }
+        this._yoyo = yoyo;
+        return this;
+    };
+    Tween.prototype.easing = function (easingFunction) {
+        if (easingFunction === void 0) { easingFunction = Easing.Linear.None; }
+        this._easingFunction = easingFunction;
+        return this;
+    };
+    Tween.prototype.interpolation = function (interpolationFunction) {
+        if (interpolationFunction === void 0) { interpolationFunction = Interpolation.Linear; }
+        this._interpolationFunction = interpolationFunction;
+        return this;
+    };
+    // eslint-disable-next-line
+    Tween.prototype.chain = function () {
+        var tweens = [];
+        for (var _i = 0; _i < arguments.length; _i++) {
+            tweens[_i] = arguments[_i];
+        }
+        this._chainedTweens = tweens;
+        return this;
+    };
+    Tween.prototype.onStart = function (callback) {
+        this._onStartCallback = callback;
+        return this;
+    };
+    Tween.prototype.onEveryStart = function (callback) {
+        this._onEveryStartCallback = callback;
+        return this;
+    };
+    Tween.prototype.onUpdate = function (callback) {
+        this._onUpdateCallback = callback;
+        return this;
+    };
+    Tween.prototype.onRepeat = function (callback) {
+        this._onRepeatCallback = callback;
+        return this;
+    };
+    Tween.prototype.onComplete = function (callback) {
+        this._onCompleteCallback = callback;
+        return this;
+    };
+    Tween.prototype.onStop = function (callback) {
+        this._onStopCallback = callback;
+        return this;
+    };
+    /**
+     * @returns true if the tween is still playing after the update, false
+     * otherwise (calling update on a paused tween still returns true because
+     * it is still playing, just paused).
+     *
+     * @param autoStart - When true, calling update will implicitly call start()
+     * as well. Note, if you stop() or end() the tween, but are still calling
+     * update(), it will start again!
+     */
+    Tween.prototype.update = function (time, autoStart) {
+        var _this = this;
+        var _a;
+        if (time === void 0) { time = now(); }
+        if (autoStart === void 0) { autoStart = Tween.autoStartOnUpdate; }
+        if (this._isPaused)
+            return true;
+        var property;
+        if (!this._goToEnd && !this._isPlaying) {
+            if (autoStart)
+                this.start(time, true);
+            else
+                return false;
+        }
+        this._goToEnd = false;
+        if (time < this._startTime) {
+            return true;
+        }
+        if (this._onStartCallbackFired === false) {
+            if (this._onStartCallback) {
+                this._onStartCallback(this._object);
+            }
+            this._onStartCallbackFired = true;
+        }
+        if (this._onEveryStartCallbackFired === false) {
+            if (this._onEveryStartCallback) {
+                this._onEveryStartCallback(this._object);
+            }
+            this._onEveryStartCallbackFired = true;
+        }
+        var elapsedTime = time - this._startTime;
+        var durationAndDelay = this._duration + ((_a = this._repeatDelayTime) !== null && _a !== void 0 ? _a : this._delayTime);
+        var totalTime = this._duration + this._repeat * durationAndDelay;
+        var calculateElapsedPortion = function () {
+            if (_this._duration === 0)
+                return 1;
+            if (elapsedTime > totalTime) {
+                return 1;
+            }
+            var timesRepeated = Math.trunc(elapsedTime / durationAndDelay);
+            var timeIntoCurrentRepeat = elapsedTime - timesRepeated * durationAndDelay;
+            // TODO use %?
+            // const timeIntoCurrentRepeat = elapsedTime % durationAndDelay
+            var portion = Math.min(timeIntoCurrentRepeat / _this._duration, 1);
+            if (portion === 0 && elapsedTime === _this._duration) {
+                return 1;
+            }
+            return portion;
+        };
+        var elapsed = calculateElapsedPortion();
+        var value = this._easingFunction(elapsed);
+        // properties transformations
+        this._updateProperties(this._object, this._valuesStart, this._valuesEnd, value);
+        if (this._onUpdateCallback) {
+            this._onUpdateCallback(this._object, elapsed);
+        }
+        if (this._duration === 0 || elapsedTime >= this._duration) {
+            if (this._repeat > 0) {
+                var completeCount = Math.min(Math.trunc((elapsedTime - this._duration) / durationAndDelay) + 1, this._repeat);
+                if (isFinite(this._repeat)) {
+                    this._repeat -= completeCount;
+                }
+                // Reassign starting values, restart by making startTime = now
+                for (property in this._valuesStartRepeat) {
+                    if (!this._yoyo && typeof this._valuesEnd[property] === 'string') {
+                        this._valuesStartRepeat[property] =
+                            // eslint-disable-next-line
+                            // @ts-ignore FIXME?
+                            this._valuesStartRepeat[property] + parseFloat(this._valuesEnd[property]);
+                    }
+                    if (this._yoyo) {
+                        this._swapEndStartRepeatValues(property);
+                    }
+                    this._valuesStart[property] = this._valuesStartRepeat[property];
+                }
+                if (this._yoyo) {
+                    this._reversed = !this._reversed;
+                }
+                this._startTime += durationAndDelay * completeCount;
+                if (this._onRepeatCallback) {
+                    this._onRepeatCallback(this._object);
+                }
+                this._onEveryStartCallbackFired = false;
+                return true;
+            }
+            else {
+                if (this._onCompleteCallback) {
+                    this._onCompleteCallback(this._object);
+                }
+                for (var i = 0, numChainedTweens = this._chainedTweens.length; i < numChainedTweens; i++) {
+                    // Make the chained tweens start exactly at the time they should,
+                    // even if the `update()` method was called way past the duration of the tween
+                    this._chainedTweens[i].start(this._startTime + this._duration, false);
+                }
+                this._isPlaying = false;
+                return false;
+            }
+        }
+        return true;
+    };
+    Tween.prototype._updateProperties = function (_object, _valuesStart, _valuesEnd, value) {
+        for (var property in _valuesEnd) {
+            // Don't update properties that do not exist in the source object
+            if (_valuesStart[property] === undefined) {
+                continue;
+            }
+            var start = _valuesStart[property] || 0;
+            var end = _valuesEnd[property];
+            var startIsArray = Array.isArray(_object[property]);
+            var endIsArray = Array.isArray(end);
+            var isInterpolationList = !startIsArray && endIsArray;
+            if (isInterpolationList) {
+                _object[property] = this._interpolationFunction(end, value);
+            }
+            else if (typeof end === 'object' && end) {
+                // eslint-disable-next-line
+                // @ts-ignore FIXME?
+                this._updateProperties(_object[property], start, end, value);
+            }
+            else {
+                // Parses relative end values with start as base (e.g.: +10, -3)
+                end = this._handleRelativeValue(start, end);
+                // Protect against non numeric properties.
+                if (typeof end === 'number') {
+                    // eslint-disable-next-line
+                    // @ts-ignore FIXME?
+                    _object[property] = start + (end - start) * value;
+                }
+            }
+        }
+    };
+    Tween.prototype._handleRelativeValue = function (start, end) {
+        if (typeof end !== 'string') {
+            return end;
+        }
+        if (end.charAt(0) === '+' || end.charAt(0) === '-') {
+            return start + parseFloat(end);
+        }
+        return parseFloat(end);
+    };
+    Tween.prototype._swapEndStartRepeatValues = function (property) {
+        var tmp = this._valuesStartRepeat[property];
+        var endValue = this._valuesEnd[property];
+        if (typeof endValue === 'string') {
+            this._valuesStartRepeat[property] = this._valuesStartRepeat[property] + parseFloat(endValue);
+        }
+        else {
+            this._valuesStartRepeat[property] = this._valuesEnd[property];
+        }
+        this._valuesEnd[property] = tmp;
+    };
+    Tween.autoStartOnUpdate = false;
+    return Tween;
+}());
 
+var VERSION = '25.0.0';
 
-var _Group = function () {
-	this._tweens = {};
-	this._tweensAddedDuringUpdate = {};
+/**
+ * Tween.js - Licensed under the MIT license
+ * https://github.com/tweenjs/tween.js
+ * ----------------------------------------------
+ *
+ * See https://github.com/tweenjs/tween.js/graphs/contributors for the full list of contributors.
+ * Thank you all, you're awesome!
+ */
+var nextId = Sequence.nextId;
+/**
+ * Controlling groups of tweens
+ *
+ * Using the TWEEN singleton to manage your tweens can cause issues in large apps with many components.
+ * In these cases, you may want to create your own smaller groups of tweens.
+ */
+var TWEEN$1 = mainGroup;
+// This is the best way to export things in a way that's compatible with both ES
+// Modules and CommonJS, without build hacks, and so as not to break the
+// existing API.
+// https://github.com/rollup/rollup/issues/1961#issuecomment-423037881
+/**
+ * @deprecated The global TWEEN Group will be removed in a following major
+ * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
+ * group.
+ *
+ * Old code:
+ *
+ * ```js
+ * import * as TWEEN from '@tweenjs/tween.js'
+ *
+ * //...
+ *
+ * const tween = new TWEEN.Tween(obj)
+ * const tween2 = new TWEEN.Tween(obj2)
+ *
+ * //...
+ *
+ * requestAnimationFrame(function loop(time) {
+ *   TWEEN.update(time)
+ *   requestAnimationFrame(loop)
+ * })
+ * ```
+ *
+ * New code:
+ *
+ * ```js
+ * import {Tween, Group} from '@tweenjs/tween.js'
+ *
+ * //...
+ *
+ * const tween = new Tween(obj)
+ * const tween2 = new TWEEN.Tween(obj2)
+ *
+ * //...
+ *
+ * const group = new Group()
+ * group.add(tween)
+ * group.add(tween2)
+ *
+ * //...
+ *
+ * requestAnimationFrame(function loop(time) {
+ *   group.update(time)
+ *   requestAnimationFrame(loop)
+ * })
+ * ```
+ */
+var getAll = TWEEN$1.getAll.bind(TWEEN$1);
+/**
+ * @deprecated The global TWEEN Group will be removed in a following major
+ * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
+ * group.
+ *
+ * Old code:
+ *
+ * ```js
+ * import * as TWEEN from '@tweenjs/tween.js'
+ *
+ * //...
+ *
+ * const tween = new TWEEN.Tween(obj)
+ * const tween2 = new TWEEN.Tween(obj2)
+ *
+ * //...
+ *
+ * requestAnimationFrame(function loop(time) {
+ *   TWEEN.update(time)
+ *   requestAnimationFrame(loop)
+ * })
+ * ```
+ *
+ * New code:
+ *
+ * ```js
+ * import {Tween, Group} from '@tweenjs/tween.js'
+ *
+ * //...
+ *
+ * const tween = new Tween(obj)
+ * const tween2 = new TWEEN.Tween(obj2)
+ *
+ * //...
+ *
+ * const group = new Group()
+ * group.add(tween)
+ * group.add(tween2)
+ *
+ * //...
+ *
+ * requestAnimationFrame(function loop(time) {
+ *   group.update(time)
+ *   requestAnimationFrame(loop)
+ * })
+ * ```
+ */
+var removeAll = TWEEN$1.removeAll.bind(TWEEN$1);
+/**
+ * @deprecated The global TWEEN Group will be removed in a following major
+ * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
+ * group.
+ *
+ * Old code:
+ *
+ * ```js
+ * import * as TWEEN from '@tweenjs/tween.js'
+ *
+ * //...
+ *
+ * const tween = new TWEEN.Tween(obj)
+ * const tween2 = new TWEEN.Tween(obj2)
+ *
+ * //...
+ *
+ * requestAnimationFrame(function loop(time) {
+ *   TWEEN.update(time)
+ *   requestAnimationFrame(loop)
+ * })
+ * ```
+ *
+ * New code:
+ *
+ * ```js
+ * import {Tween, Group} from '@tweenjs/tween.js'
+ *
+ * //...
+ *
+ * const tween = new Tween(obj)
+ * const tween2 = new TWEEN.Tween(obj2)
+ *
+ * //...
+ *
+ * const group = new Group()
+ * group.add(tween)
+ * group.add(tween2)
+ *
+ * //...
+ *
+ * requestAnimationFrame(function loop(time) {
+ *   group.update(time)
+ *   requestAnimationFrame(loop)
+ * })
+ * ```
+ */
+var add$1 = TWEEN$1.add.bind(TWEEN$1);
+/**
+ * @deprecated The global TWEEN Group will be removed in a following major
+ * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
+ * group.
+ *
+ * Old code:
+ *
+ * ```js
+ * import * as TWEEN from '@tweenjs/tween.js'
+ *
+ * //...
+ *
+ * const tween = new TWEEN.Tween(obj)
+ * const tween2 = new TWEEN.Tween(obj2)
+ *
+ * //...
+ *
+ * requestAnimationFrame(function loop(time) {
+ *   TWEEN.update(time)
+ *   requestAnimationFrame(loop)
+ * })
+ * ```
+ *
+ * New code:
+ *
+ * ```js
+ * import {Tween, Group} from '@tweenjs/tween.js'
+ *
+ * //...
+ *
+ * const tween = new Tween(obj)
+ * const tween2 = new TWEEN.Tween(obj2)
+ *
+ * //...
+ *
+ * const group = new Group()
+ * group.add(tween)
+ * group.add(tween2)
+ *
+ * //...
+ *
+ * requestAnimationFrame(function loop(time) {
+ *   group.update(time)
+ *   requestAnimationFrame(loop)
+ * })
+ * ```
+ */
+var remove$1 = TWEEN$1.remove.bind(TWEEN$1);
+/**
+ * @deprecated The global TWEEN Group will be removed in a following major
+ * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
+ * group.
+ *
+ * Old code:
+ *
+ * ```js
+ * import * as TWEEN from '@tweenjs/tween.js'
+ *
+ * //...
+ *
+ * const tween = new TWEEN.Tween(obj)
+ * const tween2 = new TWEEN.Tween(obj2)
+ *
+ * //...
+ *
+ * requestAnimationFrame(function loop(time) {
+ *   TWEEN.update(time)
+ *   requestAnimationFrame(loop)
+ * })
+ * ```
+ *
+ * New code:
+ *
+ * ```js
+ * import {Tween, Group} from '@tweenjs/tween.js'
+ *
+ * //...
+ *
+ * const tween = new Tween(obj)
+ * const tween2 = new TWEEN.Tween(obj2)
+ *
+ * //...
+ *
+ * const group = new Group()
+ * group.add(tween)
+ * group.add(tween2)
+ *
+ * //...
+ *
+ * requestAnimationFrame(function loop(time) {
+ *   group.update(time)
+ *   requestAnimationFrame(loop)
+ * })
+ * ```
+ */
+var update$1 = TWEEN$1.update.bind(TWEEN$1);
+var exports$1 = {
+    Easing: Easing,
+    Group: Group$1,
+    Interpolation: Interpolation,
+    now: now,
+    Sequence: Sequence,
+    nextId: nextId,
+    Tween: Tween$1,
+    VERSION: VERSION,
+    /**
+     * @deprecated The global TWEEN Group will be removed in a following major
+     * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
+     * group.
+     *
+     * Old code:
+     *
+     * ```js
+     * import * as TWEEN from '@tweenjs/tween.js'
+     *
+     * //...
+     *
+     * const tween = new TWEEN.Tween(obj)
+     * const tween2 = new TWEEN.Tween(obj2)
+     *
+     * //...
+     *
+     * requestAnimationFrame(function loop(time) {
+     *   TWEEN.update(time)
+     *   requestAnimationFrame(loop)
+     * })
+     * ```
+     *
+     * New code:
+     *
+     * ```js
+     * import {Tween, Group} from '@tweenjs/tween.js'
+     *
+     * //...
+     *
+     * const tween = new Tween(obj)
+     * const tween2 = new TWEEN.Tween(obj2)
+     *
+     * //...
+     *
+     * const group = new Group()
+     * group.add(tween)
+     * group.add(tween2)
+     *
+     * //...
+     *
+     * requestAnimationFrame(function loop(time) {
+     *   group.update(time)
+     *   requestAnimationFrame(loop)
+     * })
+     * ```
+     */
+    getAll: getAll,
+    /**
+     * @deprecated The global TWEEN Group will be removed in a following major
+     * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
+     * group.
+     *
+     * Old code:
+     *
+     * ```js
+     * import * as TWEEN from '@tweenjs/tween.js'
+     *
+     * //...
+     *
+     * const tween = new TWEEN.Tween(obj)
+     * const tween2 = new TWEEN.Tween(obj2)
+     *
+     * //...
+     *
+     * requestAnimationFrame(function loop(time) {
+     *   TWEEN.update(time)
+     *   requestAnimationFrame(loop)
+     * })
+     * ```
+     *
+     * New code:
+     *
+     * ```js
+     * import {Tween, Group} from '@tweenjs/tween.js'
+     *
+     * //...
+     *
+     * const tween = new Tween(obj)
+     * const tween2 = new TWEEN.Tween(obj2)
+     *
+     * //...
+     *
+     * const group = new Group()
+     * group.add(tween)
+     * group.add(tween2)
+     *
+     * //...
+     *
+     * requestAnimationFrame(function loop(time) {
+     *   group.update(time)
+     *   requestAnimationFrame(loop)
+     * })
+     * ```
+     */
+    removeAll: removeAll,
+    /**
+     * @deprecated The global TWEEN Group will be removed in a following major
+     * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
+     * group.
+     *
+     * Old code:
+     *
+     * ```js
+     * import * as TWEEN from '@tweenjs/tween.js'
+     *
+     * //...
+     *
+     * const tween = new TWEEN.Tween(obj)
+     * const tween2 = new TWEEN.Tween(obj2)
+     *
+     * //...
+     *
+     * requestAnimationFrame(function loop(time) {
+     *   TWEEN.update(time)
+     *   requestAnimationFrame(loop)
+     * })
+     * ```
+     *
+     * New code:
+     *
+     * ```js
+     * import {Tween, Group} from '@tweenjs/tween.js'
+     *
+     * //...
+     *
+     * const tween = new Tween(obj)
+     * const tween2 = new TWEEN.Tween(obj2)
+     *
+     * //...
+     *
+     * const group = new Group()
+     * group.add(tween)
+     * group.add(tween2)
+     *
+     * //...
+     *
+     * requestAnimationFrame(function loop(time) {
+     *   group.update(time)
+     *   requestAnimationFrame(loop)
+     * })
+     * ```
+     */
+    add: add$1,
+    /**
+     * @deprecated The global TWEEN Group will be removed in a following major
+     * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
+     * group.
+     *
+     * Old code:
+     *
+     * ```js
+     * import * as TWEEN from '@tweenjs/tween.js'
+     *
+     * //...
+     *
+     * const tween = new TWEEN.Tween(obj)
+     * const tween2 = new TWEEN.Tween(obj2)
+     *
+     * //...
+     *
+     * requestAnimationFrame(function loop(time) {
+     *   TWEEN.update(time)
+     *   requestAnimationFrame(loop)
+     * })
+     * ```
+     *
+     * New code:
+     *
+     * ```js
+     * import {Tween, Group} from '@tweenjs/tween.js'
+     *
+     * //...
+     *
+     * const tween = new Tween(obj)
+     * const tween2 = new TWEEN.Tween(obj2)
+     *
+     * //...
+     *
+     * const group = new Group()
+     * group.add(tween)
+     * group.add(tween2)
+     *
+     * //...
+     *
+     * requestAnimationFrame(function loop(time) {
+     *   group.update(time)
+     *   requestAnimationFrame(loop)
+     * })
+     * ```
+     */
+    remove: remove$1,
+    /**
+     * @deprecated The global TWEEN Group will be removed in a following major
+     * release. To migrate, create a `new Group()` instead of using `TWEEN` as a
+     * group.
+     *
+     * Old code:
+     *
+     * ```js
+     * import * as TWEEN from '@tweenjs/tween.js'
+     *
+     * //...
+     *
+     * const tween = new TWEEN.Tween(obj)
+     * const tween2 = new TWEEN.Tween(obj2)
+     *
+     * //...
+     *
+     * requestAnimationFrame(function loop(time) {
+     *   TWEEN.update(time)
+     *   requestAnimationFrame(loop)
+     * })
+     * ```
+     *
+     * New code:
+     *
+     * ```js
+     * import {Tween, Group} from '@tweenjs/tween.js'
+     *
+     * //...
+     *
+     * const tween = new Tween(obj)
+     * const tween2 = new TWEEN.Tween(obj2)
+     *
+     * //...
+     *
+     * const group = new Group()
+     * group.add(tween)
+     * group.add(tween2)
+     *
+     * //...
+     *
+     * requestAnimationFrame(function loop(time) {
+     *   group.update(time)
+     *   requestAnimationFrame(loop)
+     * })
+     * ```
+     */
+    update: update$1,
 };
 
-_Group.prototype = {
-	getAll: function () {
+// Panolens and its demos historically advance the same set of active tweens.
+class Tween extends Tween$1 {
+    constructor ( object = {}, group ) {
+        super( object );
+        this.animationGroup = group && group !== true ? group : exports$1;
+    }
 
-		return Object.keys(this._tweens).map(function (tweenId) {
-			return this._tweens[tweenId];
-		}.bind(this));
+    group ( group ) {
+        this.remove();
+        this.animationGroup = group && group !== true ? group : exports$1;
+        if ( this.isPlaying() ) { this.animationGroup.add( this ); }
+        return this;
+    }
 
-	},
+    to ( target, duration = this.getDuration() ) {
+        // Allow the legacy retarget-and-restart sequence without stopping chained tweens.
+        const wasPlaying = this._isPlaying;
+        this._isPlaying = false;
+        try {
+            super.to( target, duration );
+            // The new target is already in the forward direction.
+            this._reversed = false;
+        } finally {
+            this._isPlaying = wasPlaying;
+        }
+        return this;
+    }
 
-	removeAll: function () {
+    chain ( ...children ) {
+        // Keep Tween 25's schedule but refresh child start values on each replay.
+        return super.chain( ...children.map( child => ( {
+            start: time => child.start( time, true ),
+            stop: () => child.stop()
+        } ) ) );
+    }
 
-		this._tweens = {};
+    start ( time, overrideStartingValues = true ) {
+        /*
+         * Tween 25 ignores active starts, even after removeAll(). Reset just
+         * the start guard so a restart doesn't fire onStop or cancel chains.
+         */
+        this._isPlaying = false;
+        if ( typeof time === 'string' ) { time = exports$1.now() + parseFloat( time ); }
+        super.start( time, overrideStartingValues );
+        this.animationGroup.add( this );
+        return this;
+    }
 
-	},
-
-	add: function (tween) {
-
-		this._tweens[tween.getId()] = tween;
-		this._tweensAddedDuringUpdate[tween.getId()] = tween;
-
-	},
-
-	remove: function (tween) {
-
-		delete this._tweens[tween.getId()];
-		delete this._tweensAddedDuringUpdate[tween.getId()];
-
-	},
-
-	update: function (time, preserve) {
-
-		var tweenIds = Object.keys(this._tweens);
-
-		if (tweenIds.length === 0) {
-			return false;
-		}
-
-		time = time !== undefined ? time : TWEEN.now();
-
-		// Tweens are updated in "batches". If you add a new tween during an update, then the
-		// new tween will be updated in the next batch.
-		// If you remove a tween during an update, it may or may not be updated. However,
-		// if the removed tween was added during the current batch, then it will not be updated.
-		while (tweenIds.length > 0) {
-			this._tweensAddedDuringUpdate = {};
-
-			for (var i = 0; i < tweenIds.length; i++) {
-
-				var tween = this._tweens[tweenIds[i]];
-
-				if (tween && tween.update(time) === false) {
-					tween._isPlaying = false;
-
-					if (!preserve) {
-						delete this._tweens[tweenIds[i]];
-					}
-				}
-			}
-
-			tweenIds = Object.keys(this._tweensAddedDuringUpdate);
-		}
-
-		return true;
-
-	}
-};
-
-var TWEEN = new _Group();
-
-TWEEN.Group = _Group;
-TWEEN._nextId = 0;
-TWEEN.nextId = function () {
-	return TWEEN._nextId++;
-};
-
-
-// Include a performance.now polyfill.
-// In node.js, use process.hrtime.
-if (typeof (self) === 'undefined' && typeof (process) !== 'undefined' && process.hrtime) {
-	TWEEN.now = function () {
-		var time = process.hrtime();
-
-		// Convert [seconds, nanoseconds] to milliseconds.
-		return time[0] * 1000 + time[1] / 1000000;
-	};
+    stop () {
+        this.remove();
+        return super.stop();
+    }
 }
-// In a browser, use self.performance.now if it is available.
-else if (typeof (self) !== 'undefined' &&
-         self.performance !== undefined &&
-		 self.performance.now !== undefined) {
-	// This must be bound, because directly assigning this function
-	// leads to an invocation exception in Chrome.
-	TWEEN.now = self.performance.now.bind(self.performance);
-}
-// Use Date.now if it is available.
-else if (Date.now !== undefined) {
-	TWEEN.now = Date.now;
-}
-// Otherwise, use 'new Date().getTime()'.
-else {
-	TWEEN.now = function () {
-		return new Date().getTime();
-	};
+
+function rememberGroup ( group, animations ) {
+    for ( const animation of animations ) {
+        if ( animation instanceof Tween ) { animation.animationGroup = group; }
+    }
 }
 
-
-TWEEN.Tween = function (object, group) {
-	this._object = object;
-	this._valuesStart = {};
-	this._valuesEnd = {};
-	this._valuesStartRepeat = {};
-	this._duration = 1000;
-	this._repeat = 0;
-	this._repeatDelayTime = undefined;
-	this._yoyo = false;
-	this._isPlaying = false;
-	this._reversed = false;
-	this._delayTime = 0;
-	this._startTime = null;
-	this._easingFunction = TWEEN.Easing.Linear.None;
-	this._interpolationFunction = TWEEN.Interpolation.Linear;
-	this._chainedTweens = [];
-	this._onStartCallback = null;
-	this._onStartCallbackFired = false;
-	this._onUpdateCallback = null;
-	this._onRepeatCallback = null;
-	this._onCompleteCallback = null;
-	this._onStopCallback = null;
-	this._group = group || TWEEN;
-	this._id = TWEEN.nextId();
-
-};
-
-TWEEN.Tween.prototype = {
-	getId: function () {
-		return this._id;
-	},
-
-	isPlaying: function () {
-		return this._isPlaying;
-	},
-
-	to: function (properties, duration) {
-
-		this._valuesEnd = Object.create(properties);
-
-		if (duration !== undefined) {
-			this._duration = duration;
-		}
-
-		return this;
-
-	},
-
-	duration: function duration(d) {
-		this._duration = d;
-		return this;
-	},
-
-	start: function (time) {
-
-		this._group.add(this);
-
-		this._isPlaying = true;
-
-		this._onStartCallbackFired = false;
-
-		this._startTime = time !== undefined ? typeof time === 'string' ? TWEEN.now() + parseFloat(time) : time : TWEEN.now();
-		this._startTime += this._delayTime;
-
-		for (var property in this._valuesEnd) {
-
-			// Check if an Array was provided as property value
-			if (this._valuesEnd[property] instanceof Array) {
-
-				if (this._valuesEnd[property].length === 0) {
-					continue;
-				}
-
-				// Create a local copy of the Array with the start value at the front
-				this._valuesEnd[property] = [this._object[property]].concat(this._valuesEnd[property]);
-
-			}
-
-			// If `to()` specifies a property that doesn't exist in the source object,
-			// we should not set that property in the object
-			if (this._object[property] === undefined) {
-				continue;
-			}
-
-			// Save the starting value.
-			this._valuesStart[property] = this._object[property];
-
-			if ((this._valuesStart[property] instanceof Array) === false) {
-				this._valuesStart[property] *= 1.0; // Ensures we're using numbers, not strings
-			}
-
-			this._valuesStartRepeat[property] = this._valuesStart[property] || 0;
-
-		}
-
-		return this;
-
-	},
-
-	stop: function () {
-
-		if (!this._isPlaying) {
-			return this;
-		}
-
-		this._group.remove(this);
-		this._isPlaying = false;
-
-		if (this._onStopCallback !== null) {
-			this._onStopCallback(this._object);
-		}
-
-		this.stopChainedTweens();
-		return this;
-
-	},
-
-	end: function () {
-
-		this.update(Infinity);
-		return this;
-
-	},
-
-	stopChainedTweens: function () {
-
-		for (var i = 0, numChainedTweens = this._chainedTweens.length; i < numChainedTweens; i++) {
-			this._chainedTweens[i].stop();
-		}
-
-	},
-
-	group: function (group) {
-		this._group = group;
-		return this;
-	},
-
-	delay: function (amount) {
-
-		this._delayTime = amount;
-		return this;
-
-	},
-
-	repeat: function (times) {
-
-		this._repeat = times;
-		return this;
-
-	},
-
-	repeatDelay: function (amount) {
-
-		this._repeatDelayTime = amount;
-		return this;
-
-	},
-
-	yoyo: function (yoyo) {
-
-		this._yoyo = yoyo;
-		return this;
-
-	},
-
-	easing: function (easingFunction) {
-
-		this._easingFunction = easingFunction;
-		return this;
-
-	},
-
-	interpolation: function (interpolationFunction) {
-
-		this._interpolationFunction = interpolationFunction;
-		return this;
-
-	},
-
-	chain: function () {
-
-		this._chainedTweens = arguments;
-		return this;
-
-	},
-
-	onStart: function (callback) {
-
-		this._onStartCallback = callback;
-		return this;
-
-	},
-
-	onUpdate: function (callback) {
-
-		this._onUpdateCallback = callback;
-		return this;
-
-	},
-
-	onRepeat: function onRepeat(callback) {
-
-		this._onRepeatCallback = callback;
-		return this;
-
-	},
-
-	onComplete: function (callback) {
-
-		this._onCompleteCallback = callback;
-		return this;
-
-	},
-
-	onStop: function (callback) {
-
-		this._onStopCallback = callback;
-		return this;
-
-	},
-
-	update: function (time) {
-
-		var property;
-		var elapsed;
-		var value;
-
-		if (time < this._startTime) {
-			return true;
-		}
-
-		if (this._onStartCallbackFired === false) {
-
-			if (this._onStartCallback !== null) {
-				this._onStartCallback(this._object);
-			}
-
-			this._onStartCallbackFired = true;
-		}
-
-		elapsed = (time - this._startTime) / this._duration;
-		elapsed = (this._duration === 0 || elapsed > 1) ? 1 : elapsed;
-
-		value = this._easingFunction(elapsed);
-
-		for (property in this._valuesEnd) {
-
-			// Don't update properties that do not exist in the source object
-			if (this._valuesStart[property] === undefined) {
-				continue;
-			}
-
-			var start = this._valuesStart[property] || 0;
-			var end = this._valuesEnd[property];
-
-			if (end instanceof Array) {
-
-				this._object[property] = this._interpolationFunction(end, value);
-
-			} else {
-
-				// Parses relative end values with start as base (e.g.: +10, -3)
-				if (typeof (end) === 'string') {
-
-					if (end.charAt(0) === '+' || end.charAt(0) === '-') {
-						end = start + parseFloat(end);
-					} else {
-						end = parseFloat(end);
-					}
-				}
-
-				// Protect against non numeric properties.
-				if (typeof (end) === 'number') {
-					this._object[property] = start + (end - start) * value;
-				}
-
-			}
-
-		}
-
-		if (this._onUpdateCallback !== null) {
-			this._onUpdateCallback(this._object, elapsed);
-		}
-
-		if (elapsed === 1) {
-
-			if (this._repeat > 0) {
-
-				if (isFinite(this._repeat)) {
-					this._repeat--;
-				}
-
-				// Reassign starting values, restart by making startTime = now
-				for (property in this._valuesStartRepeat) {
-
-					if (typeof (this._valuesEnd[property]) === 'string') {
-						this._valuesStartRepeat[property] = this._valuesStartRepeat[property] + parseFloat(this._valuesEnd[property]);
-					}
-
-					if (this._yoyo) {
-						var tmp = this._valuesStartRepeat[property];
-
-						this._valuesStartRepeat[property] = this._valuesEnd[property];
-						this._valuesEnd[property] = tmp;
-					}
-
-					this._valuesStart[property] = this._valuesStartRepeat[property];
-
-				}
-
-				if (this._yoyo) {
-					this._reversed = !this._reversed;
-				}
-
-				if (this._repeatDelayTime !== undefined) {
-					this._startTime = time + this._repeatDelayTime;
-				} else {
-					this._startTime = time + this._delayTime;
-				}
-
-				if (this._onRepeatCallback !== null) {
-					this._onRepeatCallback(this._object);
-				}
-
-				return true;
-
-			} else {
-
-				if (this._onCompleteCallback !== null) {
-
-					this._onCompleteCallback(this._object);
-				}
-
-				for (var i = 0, numChainedTweens = this._chainedTweens.length; i < numChainedTweens; i++) {
-					// Make the chained tweens start exactly at the time they should,
-					// even if the `update()` method was called way past the duration of the tween
-					this._chainedTweens[i].start(this._startTime + this._duration);
-				}
-
-				return false;
-
-			}
-
-		}
-
-		return true;
-
-	}
-};
-
-
-TWEEN.Easing = {
-
-	Linear: {
-
-		None: function (k) {
-
-			return k;
-
-		}
-
-	},
-
-	Quadratic: {
-
-		In: function (k) {
-
-			return k * k;
-
-		},
-
-		Out: function (k) {
-
-			return k * (2 - k);
-
-		},
-
-		InOut: function (k) {
-
-			if ((k *= 2) < 1) {
-				return 0.5 * k * k;
-			}
-
-			return - 0.5 * (--k * (k - 2) - 1);
-
-		}
-
-	},
-
-	Cubic: {
-
-		In: function (k) {
-
-			return k * k * k;
-
-		},
-
-		Out: function (k) {
-
-			return --k * k * k + 1;
-
-		},
-
-		InOut: function (k) {
-
-			if ((k *= 2) < 1) {
-				return 0.5 * k * k * k;
-			}
-
-			return 0.5 * ((k -= 2) * k * k + 2);
-
-		}
-
-	},
-
-	Quartic: {
-
-		In: function (k) {
-
-			return k * k * k * k;
-
-		},
-
-		Out: function (k) {
-
-			return 1 - (--k * k * k * k);
-
-		},
-
-		InOut: function (k) {
-
-			if ((k *= 2) < 1) {
-				return 0.5 * k * k * k * k;
-			}
-
-			return - 0.5 * ((k -= 2) * k * k * k - 2);
-
-		}
-
-	},
-
-	Quintic: {
-
-		In: function (k) {
-
-			return k * k * k * k * k;
-
-		},
-
-		Out: function (k) {
-
-			return --k * k * k * k * k + 1;
-
-		},
-
-		InOut: function (k) {
-
-			if ((k *= 2) < 1) {
-				return 0.5 * k * k * k * k * k;
-			}
-
-			return 0.5 * ((k -= 2) * k * k * k * k + 2);
-
-		}
-
-	},
-
-	Sinusoidal: {
-
-		In: function (k) {
-
-			return 1 - Math.cos(k * Math.PI / 2);
-
-		},
-
-		Out: function (k) {
-
-			return Math.sin(k * Math.PI / 2);
-
-		},
-
-		InOut: function (k) {
-
-			return 0.5 * (1 - Math.cos(Math.PI * k));
-
-		}
-
-	},
-
-	Exponential: {
-
-		In: function (k) {
-
-			return k === 0 ? 0 : Math.pow(1024, k - 1);
-
-		},
-
-		Out: function (k) {
-
-			return k === 1 ? 1 : 1 - Math.pow(2, - 10 * k);
-
-		},
-
-		InOut: function (k) {
-
-			if (k === 0) {
-				return 0;
-			}
-
-			if (k === 1) {
-				return 1;
-			}
-
-			if ((k *= 2) < 1) {
-				return 0.5 * Math.pow(1024, k - 1);
-			}
-
-			return 0.5 * (- Math.pow(2, - 10 * (k - 1)) + 2);
-
-		}
-
-	},
-
-	Circular: {
-
-		In: function (k) {
-
-			return 1 - Math.sqrt(1 - k * k);
-
-		},
-
-		Out: function (k) {
-
-			return Math.sqrt(1 - (--k * k));
-
-		},
-
-		InOut: function (k) {
-
-			if ((k *= 2) < 1) {
-				return - 0.5 * (Math.sqrt(1 - k * k) - 1);
-			}
-
-			return 0.5 * (Math.sqrt(1 - (k -= 2) * k) + 1);
-
-		}
-
-	},
-
-	Elastic: {
-
-		In: function (k) {
-
-			if (k === 0) {
-				return 0;
-			}
-
-			if (k === 1) {
-				return 1;
-			}
-
-			return -Math.pow(2, 10 * (k - 1)) * Math.sin((k - 1.1) * 5 * Math.PI);
-
-		},
-
-		Out: function (k) {
-
-			if (k === 0) {
-				return 0;
-			}
-
-			if (k === 1) {
-				return 1;
-			}
-
-			return Math.pow(2, -10 * k) * Math.sin((k - 0.1) * 5 * Math.PI) + 1;
-
-		},
-
-		InOut: function (k) {
-
-			if (k === 0) {
-				return 0;
-			}
-
-			if (k === 1) {
-				return 1;
-			}
-
-			k *= 2;
-
-			if (k < 1) {
-				return -0.5 * Math.pow(2, 10 * (k - 1)) * Math.sin((k - 1.1) * 5 * Math.PI);
-			}
-
-			return 0.5 * Math.pow(2, -10 * (k - 1)) * Math.sin((k - 1.1) * 5 * Math.PI) + 1;
-
-		}
-
-	},
-
-	Back: {
-
-		In: function (k) {
-
-			var s = 1.70158;
-
-			return k * k * ((s + 1) * k - s);
-
-		},
-
-		Out: function (k) {
-
-			var s = 1.70158;
-
-			return --k * k * ((s + 1) * k + s) + 1;
-
-		},
-
-		InOut: function (k) {
-
-			var s = 1.70158 * 1.525;
-
-			if ((k *= 2) < 1) {
-				return 0.5 * (k * k * ((s + 1) * k - s));
-			}
-
-			return 0.5 * ((k -= 2) * k * ((s + 1) * k + s) + 2);
-
-		}
-
-	},
-
-	Bounce: {
-
-		In: function (k) {
-
-			return 1 - TWEEN.Easing.Bounce.Out(1 - k);
-
-		},
-
-		Out: function (k) {
-
-			if (k < (1 / 2.75)) {
-				return 7.5625 * k * k;
-			} else if (k < (2 / 2.75)) {
-				return 7.5625 * (k -= (1.5 / 2.75)) * k + 0.75;
-			} else if (k < (2.5 / 2.75)) {
-				return 7.5625 * (k -= (2.25 / 2.75)) * k + 0.9375;
-			} else {
-				return 7.5625 * (k -= (2.625 / 2.75)) * k + 0.984375;
-			}
-
-		},
-
-		InOut: function (k) {
-
-			if (k < 0.5) {
-				return TWEEN.Easing.Bounce.In(k * 2) * 0.5;
-			}
-
-			return TWEEN.Easing.Bounce.Out(k * 2 - 1) * 0.5 + 0.5;
-
-		}
-
-	}
-
-};
-
-TWEEN.Interpolation = {
-
-	Linear: function (v, k) {
-
-		var m = v.length - 1;
-		var f = m * k;
-		var i = Math.floor(f);
-		var fn = TWEEN.Interpolation.Utils.Linear;
-
-		if (k < 0) {
-			return fn(v[0], v[1], f);
-		}
-
-		if (k > 1) {
-			return fn(v[m], v[m - 1], m - f);
-		}
-
-		return fn(v[i], v[i + 1 > m ? m : i + 1], f - i);
-
-	},
-
-	Bezier: function (v, k) {
-
-		var b = 0;
-		var n = v.length - 1;
-		var pw = Math.pow;
-		var bn = TWEEN.Interpolation.Utils.Bernstein;
-
-		for (var i = 0; i <= n; i++) {
-			b += pw(1 - k, n - i) * pw(k, i) * v[i] * bn(n, i);
-		}
-
-		return b;
-
-	},
-
-	CatmullRom: function (v, k) {
-
-		var m = v.length - 1;
-		var f = m * k;
-		var i = Math.floor(f);
-		var fn = TWEEN.Interpolation.Utils.CatmullRom;
-
-		if (v[0] === v[m]) {
-
-			if (k < 0) {
-				i = Math.floor(f = m * (1 + k));
-			}
-
-			return fn(v[(i - 1 + m) % m], v[i], v[(i + 1) % m], v[(i + 2) % m], f - i);
-
-		} else {
-
-			if (k < 0) {
-				return v[0] - (fn(v[0], v[0], v[1], v[1], -f) - v[0]);
-			}
-
-			if (k > 1) {
-				return v[m] - (fn(v[m], v[m], v[m - 1], v[m - 1], f - m) - v[m]);
-			}
-
-			return fn(v[i ? i - 1 : 0], v[i], v[m < i + 1 ? m : i + 1], v[m < i + 2 ? m : i + 2], f - i);
-
-		}
-
-	},
-
-	Utils: {
-
-		Linear: function (p0, p1, t) {
-
-			return (p1 - p0) * t + p0;
-
-		},
-
-		Bernstein: function (n, i) {
-
-			var fc = TWEEN.Interpolation.Utils.Factorial;
-
-			return fc(n) / fc(i) / fc(n - i);
-
-		},
-
-		Factorial: (function () {
-
-			var a = [1];
-
-			return function (n) {
-
-				var s = 1;
-
-				if (a[n]) {
-					return a[n];
-				}
-
-				for (var i = n; i > 1; i--) {
-					s *= i;
-				}
-
-				a[n] = s;
-				return s;
-
-			};
-
-		})(),
-
-		CatmullRom: function (p0, p1, p2, p3, t) {
-
-			var v0 = (p2 - p0) * 0.5;
-			var v1 = (p3 - p1) * 0.5;
-			var t2 = t * t;
-			var t3 = t * t2;
-
-			return (2 * p1 - 2 * p2 + v0 + v1) * t3 + (- 3 * p1 + 3 * p2 - 2 * v0 - v1) * t2 + v0 * t + p1;
-
-		}
-
-	}
-
-};
-
-// UMD (Universal Module Definition)
-(function (root) {
-
-	{
-
-		// Node.js
-		module.exports = TWEEN;
-
-	}
-
-})();
-});
+function updateGroup ( group, time, preserve ) {
+    if ( !group.getAll().length ) { return false; }
+    // Passing false to Tween 25 would also auto-start previously ended tweens.
+    if ( group === exports$1 ) { exports$1.update( time, true ); }
+    else { Group$1.prototype.update.call( group, time, true ); }
+    if ( !preserve ) {
+        const finished = group.getAll().filter( animation => !animation.isPlaying() );
+        group.remove( ...finished );
+    }
+    return true;
+}
+
+// Tween 25 clears the tween's owner even when removing it from the wrong group.
+function groupMembers ( group, animations ) {
+    const members = new Set( group.getAll() );
+    return animations.filter( animation => members.has( animation ) );
+}
+
+class Group extends Group$1 {
+    add ( ...animations ) {
+        super.add( ...animations );
+        rememberGroup( this, animations );
+    }
+
+    remove ( ...animations ) {
+        super.remove( ...groupMembers( this, animations ) );
+    }
+
+    update ( time, preserve = false ) {
+        return updateGroup( this, time, preserve );
+    }
+}
+
+function add ( ...animations ) {
+    exports$1.add( ...animations );
+    rememberGroup( exports$1, animations );
+}
+
+function update ( time, preserve = false ) {
+    return updateGroup( exports$1, time, preserve );
+}
+
+function remove ( ...animations ) {
+    exports$1.remove( ...groupMembers( exports$1, animations ) );
+}
+
+var TWEEN = { ...exports$1, Group, Tween, add, remove, update };
 
 /**
  * @classdesc Information spot attached to panorama
@@ -1910,104 +2560,105 @@ TWEEN.Interpolation = {
  * @param {string} [imageSrc=PANOLENS.DataImage.Info] - Image overlay info
  * @param {boolean} [animated=true] - Enable default hover animation
  */
-function Infospot ( scale = 300, imageSrc, animated ) {
-	
-    const duration = 500, scaleFactor = 1.3;
+let Infospot$1 = class Infospot extends THREE.Sprite {
+    constructor ( scale = 300, imageSrc, animated ) {
 
-    imageSrc = imageSrc || DataImage.Info;
+        const duration = 500, scaleFactor = 1.3;
 
-    Sprite.call( this );
+        imageSrc = imageSrc || DataImage$1.Info;
 
-    this.type = 'infospot';
+        super();
 
-    this.animated = animated !== undefined ? animated : true;
-    this.isHovering = false;
+        this.type = 'infospot';
 
-    /*
-     * TODO: Three.js bug hotfix for sprite raycasting r104
-     * https://github.com/mrdoob/three.js/issues/14624
-     */
-    this.frustumCulled = false;
+        this.animated = animated !== undefined ? animated : true;
+        this.isHovering = false;
 
-    this.element = null;
-    this.toPanorama = null;
-    this.cursorStyle = null;
+        /*
+         * TODO: Three.js bug hotfix for sprite raycasting r104
+         * https://github.com/mrdoob/three.js/issues/14624
+         */
+        this.frustumCulled = false;
 
-    this.mode = MODES.NORMAL;
+        this.element = null;
+        this.toPanorama = null;
+        this.cursorStyle = null;
 
-    this.scale.set( scale, scale, 1 );
-    this.rotation.y = Math.PI;
+        this.mode = MODES.NORMAL;
 
-    this.container = null;
+        this.scale.set( scale, scale, 1 );
+        this.rotation.y = Math.PI;
 
-    this.originalRaycast = this.raycast;
+        this.container = null;
 
-    // Event Handler
-    this.HANDLER_FOCUS = null;	
+        this.originalRaycast = this.raycast;
 
-    this.material.side = DoubleSide;
-    this.material.depthTest = false;
-    this.material.transparent = true;
-    this.material.opacity = 0;
+        // Event Handler
+        this.HANDLER_FOCUS = null;
 
-    this.scaleUpAnimation = new Tween.Tween();
-    this.scaleDownAnimation = new Tween.Tween();
+        this.material.side = THREE.DoubleSide;
+        this.material.depthTest = false;
+        this.material.transparent = true;
+        this.material.opacity = 0;
+
+        this.scaleUpAnimation = new TWEEN.Tween();
+        this.scaleDownAnimation = new TWEEN.Tween();
 
 
-    const postLoad = function ( texture ) {
+        const postLoad = function ( texture ) {
 
-        if ( !this.material ) { return; }
+            if ( !this.material ) { return; }
 
-        const ratio = texture.image.width / texture.image.height;
-        const textureScale = new Vector3();
+            const ratio = texture.image.width / texture.image.height;
+            const textureScale = new THREE.Vector3();
 
-        texture.image.width = texture.image.naturalWidth || 64;
-        texture.image.height = texture.image.naturalHeight || 64;
+            texture.image.width = texture.image.naturalWidth || 64;
+            texture.image.height = texture.image.naturalHeight || 64;
 
-        this.scale.set( ratio * scale, scale, 1 );
+            this.scale.set( ratio * scale, scale, 1 );
 
-        textureScale.copy( this.scale );
+            textureScale.copy( this.scale );
 
-        this.scaleUpAnimation = new Tween.Tween( this.scale )
-            .to( { x: textureScale.x * scaleFactor, y: textureScale.y * scaleFactor }, duration )
-            .easing( Tween.Easing.Elastic.Out );
+            this.scaleUpAnimation = new TWEEN.Tween( this.scale )
+                .to( { x: textureScale.x * scaleFactor, y: textureScale.y * scaleFactor }, duration )
+                .easing( TWEEN.Easing.Elastic.Out );
 
-        this.scaleDownAnimation = new Tween.Tween( this.scale )
-            .to( { x: textureScale.x, y: textureScale.y }, duration )
-            .easing( Tween.Easing.Elastic.Out );
+            this.scaleDownAnimation = new TWEEN.Tween( this.scale )
+                .to( { x: textureScale.x, y: textureScale.y }, duration )
+                .easing( TWEEN.Easing.Elastic.Out );
 
-        this.material.map = texture;
-        this.material.needsUpdate = true;
+            this.material.map = texture;
+            this.material.needsUpdate = true;
 
-    }.bind( this );
+        }.bind( this );
 
-    // Add show and hide animations
-    this.showAnimation = new Tween.Tween( this.material )
-        .to( { opacity: 1 }, duration )
-        .onStart( this.enableRaycast.bind( this, true ) )
-        .easing( Tween.Easing.Quartic.Out );
+        // Add show and hide animations
+        this.showAnimation = new TWEEN.Tween( this.material )
+            .to( { opacity: 1 }, duration )
+            .onStart( this.enableRaycast.bind( this, true ) )
+            .easing( TWEEN.Easing.Quartic.Out );
 
-    this.hideAnimation = new Tween.Tween( this.material )
-        .to( { opacity: 0 }, duration )
-        .onStart( this.enableRaycast.bind( this, false ) )
-        .easing( Tween.Easing.Quartic.Out );
+        this.hideAnimation = new TWEEN.Tween( this.material )
+            .to( { opacity: 0 }, duration )
+            .onStart( this.enableRaycast.bind( this, false ) )
+            .easing( TWEEN.Easing.Quartic.Out );
 
-    // Attach event listeners
-    this.addEventListener( 'click', this.onClick );
-    this.addEventListener( 'hover', this.onHover );
-    this.addEventListener( 'hoverenter', this.onHoverStart );
-    this.addEventListener( 'hoverleave', this.onHoverEnd );
-    this.addEventListener( 'panolens-dual-eye-effect', this.onDualEyeEffect );
-    this.addEventListener( 'panolens-container', this.setContainer.bind( this ) );
-    this.addEventListener( 'dismiss', this.onDismiss );
-    this.addEventListener( 'panolens-infospot-focus', this.setFocusMethod );
+        // Attach event listeners
+        this.addEventListener( 'click', this.onClick );
+        this.addEventListener( 'hover', this.onHover );
+        this.addEventListener( 'hoverenter', this.onHoverStart );
+        this.addEventListener( 'hoverleave', this.onHoverEnd );
+        this.addEventListener( 'panolens-dual-eye-effect', this.onDualEyeEffect );
+        this.addEventListener( 'panolens-container', this.setContainer.bind( this ) );
+        this.addEventListener( 'dismiss', this.onDismiss );
+        this.addEventListener( 'panolens-infospot-focus', this.setFocusMethod );
 
-    TextureLoader.load( imageSrc, postLoad );	
+        TextureLoader$1.load( imageSrc, postLoad );
 
-}
-Infospot.prototype = Object.assign( Object.create( Sprite.prototype ), {
+    }
+};
 
-    constructor: Infospot,
+Object.assign( Infospot$1.prototype, {
 
     /**
      * Set infospot container
@@ -2481,7 +3132,7 @@ Infospot.prototype = Object.assign( Object.create( Sprite.prototype ), {
         if ( animated ) {
 
             hideAnimation.stop();
-            showAnimation.delay( delay ).start();
+            showAnimation.stop().delay( delay ).start();
 
         } else {
 
@@ -2510,7 +3161,7 @@ Infospot.prototype = Object.assign( Object.create( Sprite.prototype ), {
         if ( animated ) {
 
             showAnimation.stop();
-            hideAnimation.delay( delay ).start();
+            hideAnimation.stop().delay( delay ).start();
 
         } else {
 
@@ -2585,41 +3236,40 @@ Infospot.prototype = Object.assign( Object.create( Sprite.prototype ), {
  * @constructor
  * @param {HTMLElement} container - A domElement where default control widget will be attached to
  */
-function Widget ( container ) {
+let Widget$1 = class Widget extends THREE.EventDispatcher {
+    constructor ( container ) {
+        super();
 
-    if ( !container ) {
+        if ( !container ) {
 
-        console.warn( 'PANOLENS.Widget: No container specified' );
+            console.warn( 'PANOLENS.Widget: No container specified' );
 
+        }
+
+
+        this.DEFAULT_TRANSITION  = 'all 0.27s ease';
+        this.TOUCH_ENABLED = !!(( 'ontouchstart' in window ) || window.DocumentTouch && document instanceof DocumentTouch);
+        this.PREVENT_EVENT_HANDLER = function ( event ) {
+            event.preventDefault();
+            event.stopPropagation();
+        };
+
+        this.container = container;
+
+        this.barElement = null;
+        this.fullscreenElement = null;
+        this.videoElement = null;
+        this.settingElement = null;
+
+        this.mainMenu = null;
+
+        this.activeMainItem = null;
+        this.activeSubMenu = null;
+        this.mask = null;
     }
+};
 
-    EventDispatcher.call( this );
-
-    this.DEFAULT_TRANSITION  = 'all 0.27s ease';
-    this.TOUCH_ENABLED = !!(( 'ontouchstart' in window ) || window.DocumentTouch && document instanceof DocumentTouch);
-    this.PREVENT_EVENT_HANDLER = function ( event ) {
-        event.preventDefault();
-        event.stopPropagation();
-    };
-
-    this.container = container;
-
-    this.barElement = null;
-    this.fullscreenElement = null;
-    this.videoElement = null;
-    this.settingElement = null;
-
-    this.mainMenu = null;
-
-    this.activeMainItem = null;
-    this.activeSubMenu = null;
-    this.mask = null;
-
-}
-
-Widget.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
-
-    constructor: Widget,
+Object.assign( Widget$1.prototype, {
 
     /**
      * Add control bar
@@ -2653,6 +3303,10 @@ Widget.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
         bar.isHidden = false;
         bar.toggle = function () {
             bar.isHidden = !bar.isHidden;
+            bar.inert = bar.isHidden;
+            if ( bar.isHidden && scope.settingElement?.activated ) {
+                scope.settingElement.deactivate();
+            }
             styleTranslate = bar.isHidden ? 'translateY(0)' : 'translateY(-100%)';
             styleOpacity = bar.isHidden ? 0 : 1;
             bar.style.transform = bar.style.webkitTransform = bar.style.msTransform = styleTranslate;
@@ -2701,18 +3355,25 @@ Widget.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
         this.container.appendChild( bar );
 
         // Mask events
-        this.mask.addEventListener( 'mousemove', this.PREVENT_EVENT_HANDLER, true );
-        this.mask.addEventListener( 'mouseup', this.PREVENT_EVENT_HANDLER, true );
-        this.mask.addEventListener( 'mousedown', this.PREVENT_EVENT_HANDLER, true );
-        this.mask.addEventListener( scope.TOUCH_ENABLED ? 'touchend' : 'click', function ( event ) {
+        const pointerEvents = [ 'mousemove', 'mouseup', 'mousedown' ];
+        const closeEvent = scope.TOUCH_ENABLED ? 'touchend' : 'click';
+        const closeSettings = event => {
+            this.PREVENT_EVENT_HANDLER( event );
+            mask.hide();
+            this.settingElement?.deactivate();
+        };
 
-            event.preventDefault();
-            event.stopPropagation();
+        for ( const type of pointerEvents ) {
+            mask.addEventListener( type, this.PREVENT_EVENT_HANDLER, true );
+        }
+        mask.addEventListener( closeEvent, closeSettings );
 
-            scope.mask.hide();
-            scope.settingElement.deactivate();
-
-        }, false );
+        mask.dispose = () => {
+            for ( const type of pointerEvents ) {
+                mask.removeEventListener( type, this.PREVENT_EVENT_HANDLER, true );
+            }
+            mask.removeEventListener( closeEvent, closeSettings );
+        };
 
         // Event listener
         this.addEventListener( 'control-bar-toggle', bar.toggle );
@@ -2897,7 +3558,7 @@ Widget.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
 
             style: { 
 
-                backgroundImage: 'url("' + DataImage.Setting + '")',
+                backgroundImage: 'url("' + DataImage$1.Setting + '")',
                 webkitTransition: this.DEFAULT_TRANSITION,
                 transition: this.DEFAULT_TRANSITION
 
@@ -2999,8 +3660,8 @@ Widget.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
             }
 
             this.style.backgroundImage = ( isFullscreen ) 
-                ? 'url("' + DataImage.FullscreenLeave + '")' 
-                : 'url("' + DataImage.FullscreenEnter + '")';
+                ? 'url("' + DataImage$1.FullscreenLeave + '")'
+                : 'url("' + DataImage$1.FullscreenEnter + '")';
 
         }
 
@@ -3011,8 +3672,8 @@ Widget.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
                 isFullscreen = !isFullscreen; 
 
                 item.style.backgroundImage = ( isFullscreen ) 
-                    ? 'url("' + DataImage.FullscreenLeave + '")' 
-                    : 'url("' + DataImage.FullscreenEnter + '")';
+                    ? 'url("' + DataImage$1.FullscreenLeave + '")'
+                    : 'url("' + DataImage$1.FullscreenEnter + '")';
 
             }
 
@@ -3028,20 +3689,25 @@ Widget.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
 
         }
 
-        document.addEventListener( 'fullscreenchange', onFullScreenChange, false );
-        document.addEventListener( 'webkitfullscreenchange', onFullScreenChange, false );
-        document.addEventListener( 'mozfullscreenchange', onFullScreenChange, false );
-        document.addEventListener( 'MSFullscreenChange', onFullScreenChange, false );
+        const events = [ 'fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange' ];
+        for ( const type of events ) {
+            document.addEventListener( type, onFullScreenChange );
+        }
 
         item = this.createCustomItem( { 
 
             style: { 
 
-                backgroundImage: 'url("' + DataImage.FullscreenEnter + '")' 
+                backgroundImage: 'url("' + DataImage$1.FullscreenEnter + '")'
 
             },
 
-            onTap: onTap
+            onTap: onTap,
+            onDispose: () => {
+                for ( const type of events ) {
+                    document.removeEventListener( type, onFullScreenChange );
+                }
+            }
 
         } );
 
@@ -3141,7 +3807,7 @@ Widget.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
             style: { 
 
                 float: 'left',
-                backgroundImage: 'url("' + DataImage.VideoPlay + '")'
+                backgroundImage: 'url("' + DataImage$1.VideoPlay + '")'
 
             },
 
@@ -3156,8 +3822,8 @@ Widget.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
             this.paused = paused !== undefined ? paused : this.paused;
 
             this.style.backgroundImage = 'url("' + ( this.paused 
-                ? DataImage.VideoPlay 
-                : DataImage.VideoPause ) + '")';
+                ? DataImage$1.VideoPlay
+                : DataImage$1.VideoPause ) + '")';
 
         };
 
@@ -3398,7 +4064,7 @@ Widget.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
 
         };
 
-        item.addIcon = function ( url = DataImage.ChevronRight, left = false, flip = false ) {
+        item.addIcon = function ( url = DataImage$1.ChevronRight, left = false, flip = false ) {
 			
             const element = document.createElement( 'span' );
             element.style.float = left ? 'left' : 'right';
@@ -3723,7 +4389,7 @@ Widget.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
 
             }
 
-            item.setIcon( DataImage.Check );
+            item.setIcon( DataImage$1.Check );
 
             this.activeItem = item;
 
@@ -3823,11 +4489,17 @@ Widget.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
      */
     dispose: function () {
 
+        if ( this.mask ) {
+            this.mask.dispose();
+            if ( Array.from( this.container.children ).includes( this.mask ) ) { this.container.removeChild( this.mask ); }
+            this.mask = null;
+        }
+
         if ( this.barElement ) {
-            this.container.removeChild( this.barElement );
+            this.removeEventListener( 'control-bar-toggle', this.barElement.toggle );
+            if ( Array.from( this.container.children ).includes( this.barElement ) ) { this.container.removeChild( this.barElement ); }
             this.barElement.dispose();
             this.barElement = null;
-
         }
 
     }
@@ -3837,57 +4509,64 @@ Widget.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
 /**
  * @classdesc Base Panorama
  * @constructor
- * @param {THREE.Geometry} geometry - The geometry for this panorama
+ * @param {THREE.BufferGeometry} geometry - The geometry for this panorama
  * @param {THREE.Material} material - The material for this panorama
  */
-function Panorama ( geometry, material ) {
+let Panorama$1 = class Panorama extends THREE.Mesh {
+    constructor ( geometry, material ) {
 
-    Mesh.call( this, geometry, material );
+        // Defer subclass factories until the mesh exists, before binding transitions.
+        const deferred = typeof geometry === 'function';
+        super( deferred ? undefined : geometry, deferred ? undefined : material );
+        if ( deferred ) {
+            this.geometry = geometry( this );
+            this.updateMorphTargets();
+            this.material = material( this );
+        }
 
-    this.type = 'panorama';
+        this.type = 'panorama';
 
-    this.ImageQualityLow = 1;
-    this.ImageQualityFair = 2;
-    this.ImageQualityMedium = 3;
-    this.ImageQualityHigh = 4;
-    this.ImageQualitySuperHigh = 5;
+        this.ImageQualityLow = 1;
+        this.ImageQualityFair = 2;
+        this.ImageQualityMedium = 3;
+        this.ImageQualityHigh = 4;
+        this.ImageQualitySuperHigh = 5;
 
-    this.animationDuration = 1000;
+        this.animationDuration = 1000;
 
-    this.defaultInfospotSize = 350;
+        this.defaultInfospotSize = 350;
 
-    this.container = undefined;
+        this.container = undefined;
 
-    this.loaded = false;
+        this.loaded = false;
 
-    this.linkedSpots = [];
+        this.linkedSpots = [];
 
-    this.isInfospotVisible = false;
-	
-    this.linkingImageURL = undefined;
-    this.linkingImageScale = undefined;
+        this.isInfospotVisible = false;
 
-    this.material.side = BackSide;
-    this.material.opacity = 0;
+        this.linkingImageURL = undefined;
+        this.linkingImageScale = undefined;
 
-    this.scale.x *= -1;
-    this.renderOrder = -1;
+        this.material.side = THREE.BackSide;
+        this.material.opacity = 0;
 
-    this.active = false;
+        this.scale.x *= -1;
+        this.renderOrder = -1;
 
-    this.infospotAnimation = new Tween.Tween( this ).to( {}, this.animationDuration / 2 );
+        this.active = false;
 
-    this.addEventListener( 'load', this.fadeIn.bind( this ) );
-    this.addEventListener( 'panolens-container', this.setContainer.bind( this ) );
-    this.addEventListener( 'click', this.onClick.bind( this ) );
+        this.infospotAnimation = new TWEEN.Tween( this ).to( {}, this.animationDuration / 2 );
 
-    this.setupTransitions();
+        this.addEventListener( 'load', this.fadeIn.bind( this ) );
+        this.addEventListener( 'panolens-container', this.setContainer.bind( this ) );
+        this.addEventListener( 'click', this.onClick.bind( this ) );
 
-}
+        this.setupTransitions();
 
-Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
+    }
+};
 
-    constructor: Panorama,
+Object.assign( Panorama$1.prototype, {
 
     /**
      * Adding an object
@@ -3914,7 +4593,7 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
         }
 
         // In case of infospots
-        if ( object instanceof Infospot ) {
+        if ( object instanceof Infospot$1 ) {
 
             invertedObject = object;
 
@@ -3942,14 +4621,14 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
         } else {
 
             // Counter scale.x = -1 effect
-            invertedObject = new Object3D();
+            invertedObject = new THREE.Object3D();
             invertedObject.scale.x = -1;
             invertedObject.scalePlaceHolder = true;
             invertedObject.add( object );
 
         }
 
-        Object3D.prototype.add.call( this, invertedObject );
+        THREE.Object3D.prototype.add.call( this, invertedObject );
 
     },
 
@@ -4010,7 +4689,7 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
 
             this.children.forEach( function ( child ) {
 
-                if ( child instanceof Infospot && child.dispatchEvent ) {
+                if ( child instanceof Infospot$1 && child.dispatchEvent ) {
 
                     /**
                      * Set container event
@@ -4149,7 +4828,7 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
 
         this.traverse( function ( object ) {
 
-            if ( object instanceof Infospot ) {
+            if ( object instanceof Infospot$1 ) {
 
                 if ( visible ) {
 
@@ -4168,7 +4847,7 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
         this.isInfospotVisible = visible;
 
         // Animation complete event
-        this.infospotAnimation.onComplete( function () {
+        this.infospotAnimation.stop().onComplete( function () {
 
             /**
              * Complete toggling infospot visibility
@@ -4245,12 +4924,12 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
 
         } else {
 
-            img = DataImage.Arrow;
+            img = DataImage$1.Arrow;
 
         }
 
         // Creates a new infospot
-        const spot = new Infospot( scale, img );
+        const spot = new Infospot$1( scale, img );
         spot.position.copy( position );
         spot.toPanorama = pano;
         spot.addEventListener( 'click', function () {
@@ -4282,8 +4961,8 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
 
     setupTransitions: function () {
 
-        this.fadeInAnimation = new Tween.Tween( this.material )
-            .easing( Tween.Easing.Quartic.Out )
+        this.fadeInAnimation = new TWEEN.Tween( this.material )
+            .easing( TWEEN.Easing.Quartic.Out )
             .onStart( function () {
 
                 this.visible = true;
@@ -4298,8 +4977,8 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
 
             }.bind( this ) );
 
-        this.fadeOutAnimation = new Tween.Tween( this.material )
-            .easing( Tween.Easing.Quartic.Out )
+        this.fadeOutAnimation = new TWEEN.Tween( this.material )
+            .easing( TWEEN.Easing.Quartic.Out )
             .onComplete( function () {
 
                 this.visible = false;
@@ -4314,8 +4993,8 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
 
             }.bind( this ) );
 
-        this.enterTransition = new Tween.Tween( this )
-            .easing( Tween.Easing.Quartic.Out )
+        this.enterTransition = new TWEEN.Tween( this )
+            .easing( TWEEN.Easing.Quartic.Out )
             .onComplete( function () {
 
                 /**
@@ -4325,11 +5004,10 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
                  */
                 this.dispatchEvent( { type: 'enter-complete' } );
 
-            }.bind ( this ) )
-            .start();
+            }.bind ( this ) );
 
-        this.leaveTransition = new Tween.Tween( this )
-            .easing( Tween.Easing.Quartic.Out );
+        this.leaveTransition = new TWEEN.Tween( this )
+            .easing( TWEEN.Easing.Quartic.Out );
 
     },
 
@@ -4355,7 +5033,7 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
         duration = duration >= 0 ? duration : this.animationDuration;
 
         this.fadeOutAnimation.stop();
-        this.fadeInAnimation
+        this.fadeInAnimation.stop()
             .to( { opacity: 1 }, duration )
             .onUpdate( this.onFadeAnimationUpdate.bind( this ) )
             .onComplete( function () {
@@ -4384,7 +5062,7 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
         duration = duration >= 0 ? duration : this.animationDuration;
 
         this.fadeInAnimation.stop();
-        this.fadeOutAnimation
+        this.fadeOutAnimation.stop()
             .to( { opacity: 0 }, duration )
             .onUpdate( this.onFadeAnimationUpdate.bind( this ) )
             .start();
@@ -4403,7 +5081,7 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
         const duration = this.animationDuration;
 
         this.leaveTransition.stop();
-        this.enterTransition
+        this.enterTransition.stop()
             .to( {}, duration )
             .onStart( function () {
 
@@ -4455,7 +5133,7 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
         const duration = this.animationDuration;
 
         this.enterTransition.stop();
-        this.leaveTransition
+        this.leaveTransition.stop()
             .to( {}, duration )
             .onStart( function () {
 
@@ -4523,7 +5201,7 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
 
             }
 
-            if ( object instanceof Infospot ) {
+            if ( object instanceof Infospot$1 ) {
 
                 object.dispose();
 
@@ -4551,22 +5229,22 @@ Panorama.prototype = Object.assign( Object.create( Mesh.prototype ), {
  * @constructor
  * @param {string} image - Image url or HTMLImageElement
  */
-function ImagePanorama ( image, _geometry, _material ) {
+let ImagePanorama$1 = class ImagePanorama extends Panorama$1 {
+    constructor ( image, _geometry, _material ) {
 
-    const radius = 5000;
-    const geometry = _geometry || new SphereBufferGeometry( radius, 60, 40 );
-    const material = _material || new MeshBasicMaterial( { opacity: 0, transparent: true } );
+        const radius = 5000;
+        const geometry = _geometry || new THREE.SphereGeometry( radius, 60, 40 );
+        const material = _material || new THREE.MeshBasicMaterial( { opacity: 0, transparent: true } );
 
-    Panorama.call( this, geometry, material );
+        super( geometry, material );
 
-    this.src = image;
-    this.radius = radius;
+        this.src = image;
+        this.radius = radius;
 
-}
+    }
+};
 
-ImagePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
-
-    constructor: ImagePanorama,
+Object.assign( ImagePanorama$1.prototype, {
 
     /**
      * Load image asset
@@ -4586,11 +5264,19 @@ ImagePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
 
         } else if ( typeof src === 'string' ) {
 
-            TextureLoader.load( src, this.onLoad.bind( this ), this.onProgress.bind( this ), this.onError.bind( this ) );
+            TextureLoader$1.load( src, texture => {
+                // A shared request can outlive this panorama and its material.
+                if ( !this.material ) { texture.dispose(); return; }
+                this.onLoad( texture );
+            }, progress => {
+                if ( this.material ) { this.onProgress( progress ); }
+            }, error => {
+                if ( this.material ) { this.onError( error ); }
+            } );
 
         } else if ( src instanceof HTMLImageElement ) {
 
-            this.onLoad( new Texture( src ) );
+            this.onLoad( new THREE.Texture( src ) );
 
         }
 
@@ -4604,12 +5290,15 @@ ImagePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
      */
     onLoad: function ( texture ) {
 
-        texture.minFilter = texture.magFilter = LinearFilter;
+        texture.minFilter = texture.magFilter = THREE.LinearFilter;
+        texture.colorSpace = THREE.SRGBColorSpace;
         texture.needsUpdate = true;
 		
         this.updateTexture( texture );
 
-        window.requestAnimationFrame( Panorama.prototype.onLoad.bind( this ) );
+        window.requestAnimationFrame( () => {
+            if ( this.material ) { Panorama$1.prototype.onLoad.call( this ); }
+        } );
 
     },
 
@@ -4620,7 +5309,7 @@ ImagePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
      */
     reset: function () {
 
-        Panorama.prototype.reset.call( this );
+        Panorama$1.prototype.reset.call( this );
 
     },
 
@@ -4634,11 +5323,11 @@ ImagePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
         const { material: { map } } = this;
 
         // Release cached image
-        Cache.remove( this.src );
+        THREE.Cache.remove( this.src );
 
         if ( map ) { map.dispose(); }
 
-        Panorama.prototype.dispose.call( this );
+        Panorama$1.prototype.dispose.call( this );
 
     }
 
@@ -4648,54 +5337,50 @@ ImagePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
  * @classdesc Empty panorama
  * @constructor
  */
-function EmptyPanorama () {
+let EmptyPanorama$1 = class EmptyPanorama extends Panorama$1 {
+    constructor () {
 
-    const geometry = new BufferGeometry();
-    const material = new MeshBasicMaterial( { color: 0x000000, opacity: 0, transparent: true } );
+        const geometry = new THREE.BufferGeometry();
+        const material = new THREE.MeshBasicMaterial( { color: 0x000000, opacity: 0, transparent: true } );
 
-    geometry.addAttribute( 'position', new BufferAttribute( new Float32Array(), 1 ) );
+        geometry.setAttribute( 'position', new THREE.BufferAttribute( new Float32Array(), 1 ) );
 
-    Panorama.call( this, geometry, material );
+        super( geometry, material );
 
-}
-
-EmptyPanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
-
-    constructor: EmptyPanorama
-
-} );
+    }
+};
 
 /**
  * @classdesc Cubemap-based panorama
  * @constructor
  * @param {array} images - Array of 6 urls to images, one for each side of the CubeTexture. The urls should be specified in the following order: pos-x, neg-x, pos-y, neg-y, pos-z, neg-z
  */
-function CubePanorama ( images = [] ){
+let CubePanorama$1 = class CubePanorama extends Panorama$1 {
+    constructor ( images = [] ) {
 
-    const edgeLength = 10000;
-    const shader = Object.assign( {}, ShaderLib[ 'cube' ] );
-    const geometry = new BoxBufferGeometry( edgeLength, edgeLength, edgeLength );
-    const material = new ShaderMaterial( {
+        const edgeLength = 10000;
+        const shader = Object.assign( {}, THREE.ShaderLib[ 'cube' ] );
+        const geometry = new THREE.BoxGeometry( edgeLength, edgeLength, edgeLength );
+        const material = new THREE.ShaderMaterial( {
 
-        fragmentShader: shader.fragmentShader,
-        vertexShader: shader.vertexShader,
-        uniforms: shader.uniforms,
-        side: BackSide,
-        transparent: true
+            fragmentShader: shader.fragmentShader,
+            vertexShader: shader.vertexShader,
+            uniforms: THREE.UniformsUtils.clone( shader.uniforms ),
+            side: THREE.BackSide,
+            transparent: true
 
-    } );
+        } );
 
-    Panorama.call( this, geometry, material );
+        super( geometry, material );
 
-    this.images = images;
-    this.edgeLength = edgeLength;
-    this.material.uniforms.opacity.value = 0;
+        this.images = images;
+        this.edgeLength = edgeLength;
+        this.material.uniforms.opacity.value = 0;
 
-}
+    }
+};
 
-CubePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
-
-    constructor: CubePanorama,
+Object.assign( CubePanorama$1.prototype, {
 
     /**
      * Load 6 images and bind listeners
@@ -4704,7 +5389,7 @@ CubePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
      */
     load: function () {
 
-        CubeTextureLoader.load( 	
+        CubeTextureLoader$1.load(
 
             this.images, 
 
@@ -4724,9 +5409,10 @@ CubePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
      */
     onLoad: function ( texture ) {
 		
+        if ( !this.material ) { texture.dispose(); return; }
         this.material.uniforms[ 'tCube' ].value = texture;
 
-        Panorama.prototype.onLoad.call( this );
+        Panorama$1.prototype.onLoad.call( this );
 
     },
 
@@ -4739,15 +5425,15 @@ CubePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
 
         const { value } = this.material.uniforms.tCube;
 
-        this.images.forEach( ( image ) => { Cache.remove( image ); } );
+        this.images.forEach( ( image ) => { THREE.Cache.remove( image ); } );
 
-        if ( value instanceof CubeTexture ) {
+        if ( value instanceof THREE.CubeTexture ) {
 
             value.dispose();
 
         }
 
-        Panorama.prototype.dispose.call( this );
+        Panorama$1.prototype.dispose.call( this );
 
     }
 
@@ -4757,25 +5443,21 @@ CubePanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
  * @classdesc Basic panorama with 6 pre-defined grid images
  * @constructor
  */
-function BasicPanorama () {
+let BasicPanorama$1 = class BasicPanorama extends CubePanorama$1 {
+    constructor () {
 
-    const images = [];
+        const images = [];
 
-    for ( let i = 0; i < 6; i++ ) {
+        for ( let i = 0; i < 6; i++ ) {
 
-        images.push( DataImage.WhiteTile );
+            images.push( DataImage$1.WhiteTile );
+
+        }
+
+        super( images );
 
     }
-
-    CubePanorama.call( this, images );
-
-}
-
-BasicPanorama.prototype = Object.assign( Object.create( CubePanorama.prototype ), {
-
-    constructor: BasicPanorama
-
-} );
+};
 
 /**
  * @classdesc Video Panorama
@@ -4790,42 +5472,43 @@ BasicPanorama.prototype = Object.assign( Object.create( CubePanorama.prototype )
  * @param {string} [options.crossOrigin="anonymous"] - Sets the cross-origin attribute for the video, which allows for cross-origin videos in some browsers (Firefox, Chrome). Set to either "anonymous" or "use-credentials".
  * @param {number} [radius=5000] - The minimum radius for this panoram
  */
-function VideoPanorama ( src, options = {} ) {
+let VideoPanorama$1 = class VideoPanorama extends Panorama$1 {
+    constructor ( src, options = {} ) {
 
-    const radius = 5000;
-    const geometry = new SphereBufferGeometry( radius, 60, 40 );
-    const material = new MeshBasicMaterial( { opacity: 0, transparent: true } );
+        const radius = 5000;
+        const geometry = new THREE.SphereGeometry( radius, 60, 40 );
+        const material = new THREE.MeshBasicMaterial( { opacity: 0, transparent: true } );
 
-    Panorama.call( this, geometry, material );
+        super( geometry, material );
 
-    this.src = src;
+        this.src = src;
 
-    this.options = {
+        this.options = {
 
-        videoElement: document.createElement( 'video' ),
-        loop: true,
-        muted: true,
-        autoplay: false,
-        playsinline: true,
-        crossOrigin: 'anonymous'
+            videoElement: document.createElement( 'video' ),
+            loop: true,
+            muted: true,
+            autoplay: false,
+            playsinline: true,
+            crossOrigin: 'anonymous'
 
-    };
+        };
 
-    Object.assign( this.options, options );
+        Object.assign( this.options, options );
 
-    this.videoElement = this.options.videoElement;
-    this.videoProgress = 0;
-    this.radius = radius;
+        this.videoElement = this.options.videoElement;
+        this.videoProgress = 0;
+        this.radius = radius;
 
-    this.addEventListener( 'leave', this.pauseVideo.bind( this ) );
-    this.addEventListener( 'enter-fade-start', this.resumeVideoProgress.bind( this ) );
-    this.addEventListener( 'video-toggle', this.toggleVideo.bind( this ) );
-    this.addEventListener( 'video-time', this.setVideoCurrentTime.bind( this ) );
+        this.addEventListener( 'leave', this.pauseVideo.bind( this ) );
+        this.addEventListener( 'enter-fade-start', this.resumeVideoProgress.bind( this ) );
+        this.addEventListener( 'video-toggle', this.toggleVideo.bind( this ) );
+        this.addEventListener( 'video-time', this.setVideoCurrentTime.bind( this ) );
 
-}
-VideoPanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
+    }
+};
 
-    constructor: VideoPanorama,
+Object.assign( VideoPanorama$1.prototype, {
 
     isMobile: function () {
 
@@ -4986,10 +5669,10 @@ VideoPanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
 
         if ( !video ) return;
 
-        const videoTexture = new VideoTexture( video );
-        videoTexture.minFilter = LinearFilter;
-        videoTexture.magFilter = LinearFilter;
-        videoTexture.format = RGBFormat;
+        const videoTexture = new THREE.VideoTexture( video );
+        videoTexture.minFilter = THREE.LinearFilter;
+        videoTexture.magFilter = THREE.LinearFilter;
+        videoTexture.colorSpace = THREE.SRGBColorSpace;
 
         this.updateTexture( videoTexture );
 	
@@ -5004,7 +5687,7 @@ VideoPanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
 
         this.videoElement = undefined;	
 
-        Panorama.prototype.reset.call( this );
+        Panorama$1.prototype.reset.call( this );
 
     },
 
@@ -5263,7 +5946,7 @@ VideoPanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
 
         if ( map ) { map.dispose(); }
 
-        Panorama.prototype.dispose.call( this );
+        Panorama$1.prototype.dispose.call( this );
 
     }
 
@@ -5303,25 +5986,14 @@ function GoogleStreetviewLoader ( parameters = {} ) {
 
     let gl;
 
-    try {
+    const canvas = document.createElement( 'canvas' );
+    gl = canvas.getContext( 'webgl2' );
 
-        const canvas = document.createElement( 'canvas' );
-
-        gl = canvas.getContext( 'experimental-webgl' );
-
-        if( !gl ) {
-
-            gl = canvas.getContext( 'webgl' );
-
-        }
-
+    if ( gl ) {
+        const maxTextureSize = gl.getParameter( gl.MAX_TEXTURE_SIZE );
+        this.maxW = Math.max( maxTextureSize, this.maxW );
+        this.maxH = Math.max( maxTextureSize, this.maxH );
     }
-    catch ( error ) {
-
-    }
-
-    this.maxW = Math.max( gl.getParameter( gl.MAX_TEXTURE_SIZE ), this.maxW );
-    this.maxH = Math.max( gl.getParameter( gl.MAX_TEXTURE_SIZE ), this.maxH );
 
 }
 
@@ -5451,7 +6123,7 @@ Object.assign( GoogleStreetviewLoader.prototype, {
                 const url = 'https://geo0.ggpht.com/cbk?cb_client=maps_sv.tactile&authuser=0&hl=en&output=tile&zoom=' + this._zoom + '&x=' + x + '&y=' + y + '&panoid=' + this._panoId + '&nbt&fover=2';
                 ( function( x, y ) { 
                     if( useWebGL ) {
-                        const texture = TextureLoader.load( url, null, function() {
+                        const texture = TextureLoader$1.load( url, null, function() {
                             self.composeFromTile( x, y, texture );
                         } );
                     } else {
@@ -5521,23 +6193,23 @@ Object.assign( GoogleStreetviewLoader.prototype, {
  * @param {string} panoId - Panorama id from Google Streetview 
  * @param {string} [apiKey] - Google Street View API Key
  */
-function GoogleStreetviewPanorama ( panoId, apiKey ) {
+let GoogleStreetviewPanorama$1 = class GoogleStreetviewPanorama extends ImagePanorama$1 {
+    constructor ( panoId, apiKey ) {
 
-    ImagePanorama.call( this );
+        super();
 
-    this.panoId = panoId;
+        this.panoId = panoId;
 
-    this.gsvLoader = null;
+        this.gsvLoader = null;
 
-    this.loadRequested = false;
+        this.loadRequested = false;
 
-    this.setupGoogleMapAPI( apiKey );
+        this.setupGoogleMapAPI( apiKey );
 
-}
+    }
+};
 
-GoogleStreetviewPanorama.prototype = Object.assign( Object.create( ImagePanorama.prototype ), {
-
-    constructor: GoogleStreetviewPanorama,
+Object.assign( GoogleStreetviewPanorama$1.prototype, {
 
     /**
      * Load Google Street View by panorama id
@@ -5635,7 +6307,7 @@ GoogleStreetviewPanorama.prototype = Object.assign( Object.create( ImagePanorama
      */
     onLoad: function ( canvas ) {
 
-        ImagePanorama.prototype.onLoad.call( this, new Texture( canvas ) );
+        ImagePanorama$1.prototype.onLoad.call( this, new THREE.Texture( canvas ) );
 
     },
 
@@ -5648,7 +6320,7 @@ GoogleStreetviewPanorama.prototype = Object.assign( Object.create( ImagePanorama
 
         this.gsvLoader = undefined;
 
-        ImagePanorama.prototype.reset.call( this );
+        ImagePanorama$1.prototype.reset.call( this );
 
     }
 
@@ -5659,6 +6331,7 @@ GoogleStreetviewPanorama.prototype = Object.assign( Object.create( ImagePanorama
  * based on http://notlion.github.io/streetview-stereographic
  * @author pchen66
  */
+
 
 /**
  * @description Stereograhpic Shader
@@ -5676,9 +6349,9 @@ const StereographicShader = {
 
     uniforms: {
 
-        'tDiffuse': { value: new Texture() },
+        'tDiffuse': { value: new THREE.Texture() },
         'resolution': { value: 1.0 },
-        'transform': { value: new Matrix4() },
+        'transform': { value: new THREE.Matrix4() },
         'zoom': { value: 1.0 },
         'opacity': { value: 1.0 }
 
@@ -5728,6 +6401,8 @@ const StereographicShader = {
         'gl_FragColor = texture2D( tDiffuse, sampleUV );',
 
         'gl_FragColor.a *= opacity;',
+        '#include <tonemapping_fragment>',
+        '#include <colorspace_fragment>',
 
         '}'
 
@@ -5743,37 +6418,34 @@ const StereographicShader = {
  * @param {number} [size=10000] - Size of plane geometry
  * @param {number} [ratio=0.5]  - Ratio of plane geometry's height against width
  */
-function LittlePlanet ( type = 'image', source, size = 10000, ratio = 0.5 ) {
+let LittlePlanet$1 = class LittlePlanet extends ImagePanorama$1 {
+    constructor ( type = 'image', source, size = 10000, ratio = 0.5 ) {
 
-    if ( type === 'image' ) {
+        if ( type !== 'image' ) { throw new TypeError( 'LittlePlanet requires an image source type' ); }
+        super( source, planet => planet.createGeometry( size, ratio ), planet => planet.createMaterial( size ) );
 
-        ImagePanorama.call( this, source, this.createGeometry( size, ratio ), this.createMaterial( size ) );
+        this.size = size;
+        this.ratio = ratio;
+        this.EPS = 0.000001;
+        this.frameId = null;
+
+        this.dragging = false;
+        this.userMouse = new THREE.Vector2();
+
+        this.quatA = new THREE.Quaternion();
+        this.quatB = new THREE.Quaternion();
+        this.quatCur = new THREE.Quaternion();
+        this.quatSlerp = new THREE.Quaternion();
+
+        this.vectorX = new THREE.Vector3( 1, 0, 0 );
+        this.vectorY = new THREE.Vector3( 0, 1, 0 );
+
+        this.addEventListener( 'window-resize', this.onWindowResize );
 
     }
+};
 
-    this.size = size;
-    this.ratio = ratio;
-    this.EPS = 0.000001;
-    this.frameId = null;
-
-    this.dragging = false;
-    this.userMouse = new Vector2();
-
-    this.quatA = new Quaternion();
-    this.quatB = new Quaternion();
-    this.quatCur = new Quaternion();
-    this.quatSlerp = new Quaternion();
-
-    this.vectorX = new Vector3( 1, 0, 0 );
-    this.vectorY = new Vector3( 0, 1, 0 );
-
-    this.addEventListener( 'window-resize', this.onWindowResize );
-
-}
-
-LittlePlanet.prototype = Object.assign( Object.create( ImagePanorama.prototype ), {
-
-    constructor: LittlePlanet,
+Object.assign( LittlePlanet$1.prototype, {
 
     add: function ( object ) {
 
@@ -5789,35 +6461,35 @@ LittlePlanet.prototype = Object.assign( Object.create( ImagePanorama.prototype )
 
         }
 
-        if ( object instanceof Infospot ) {
+        if ( object instanceof Infospot$1 ) {
 
             object.material.depthTest = false;
 			
         }
 
-        ImagePanorama.prototype.add.call( this, object );
+        ImagePanorama$1.prototype.add.call( this, object );
 
     },
 
     createGeometry: function ( size, ratio ) {
 
-        return new PlaneBufferGeometry( size, size * ratio );
+        return new THREE.PlaneGeometry( size, size * ratio );
 
     },
 
     createMaterial: function ( size ) {
 
-        const shader = Object.assign( {}, StereographicShader ), uniforms = shader.uniforms;
+        const shader = StereographicShader, uniforms = THREE.UniformsUtils.clone( shader.uniforms );
 
         uniforms.zoom.value = size;
         uniforms.opacity.value = 0.0;
 
-        return new ShaderMaterial( {
+        return new THREE.ShaderMaterial( {
 
             uniforms: uniforms,
             vertexShader: shader.vertexShader,
             fragmentShader: shader.fragmentShader,
-            side: BackSide,
+            side: THREE.BackSide,
             transparent: true
 
         } );
@@ -5877,10 +6549,6 @@ LittlePlanet.prototype = Object.assign( Object.create( ImagePanorama.prototype )
 
             break;
 
-        default:
-
-            break;
-
         }
 
         this.onUpdateCallback();
@@ -5898,8 +6566,8 @@ LittlePlanet.prototype = Object.assign( Object.create( ImagePanorama.prototype )
             const x = ( event.clientX >= 0 ) ? event.clientX : event.touches[ 0 ].clientX;
             const y = ( event.clientY >= 0 ) ? event.clientY : event.touches[ 0 ].clientY;
 
-            const angleX = Math$1.degToRad( x - this.userMouse.x ) * 0.4;
-            const angleY = Math$1.degToRad( y - this.userMouse.y ) * 0.4;
+            const angleX = THREE.MathUtils.degToRad( x - this.userMouse.x ) * 0.4;
+            const angleY = THREE.MathUtils.degToRad( y - this.userMouse.y ) * 0.4;
 
             if ( this.dragging ) {
                 this.quatA.setFromAxisAngle( this.vectorY, angleX );
@@ -5917,10 +6585,6 @@ LittlePlanet.prototype = Object.assign( Object.create( ImagePanorama.prototype )
             const distance = Math.sqrt( dx * dx + dy * dy );
 
             this.addZoomDelta( this.userMouse.pinchDistance - distance );
-
-            break;
-
-        default:
 
             break;
 
@@ -6013,7 +6677,7 @@ LittlePlanet.prototype = Object.assign( Object.create( ImagePanorama.prototype )
 		
         this.dispatchEvent( { type: 'panolens-viewer-handler', method: 'disableControl' } );
 
-        ImagePanorama.prototype.onLoad.call( this, texture );
+        ImagePanorama$1.prototype.onLoad.call( this, texture );
 		
     },
 
@@ -6025,7 +6689,7 @@ LittlePlanet.prototype = Object.assign( Object.create( ImagePanorama.prototype )
 
         window.cancelAnimationFrame( this.frameId );
 
-        ImagePanorama.prototype.onLeave.call( this );
+        ImagePanorama$1.prototype.onLeave.call( this );
 		
     },
 
@@ -6045,7 +6709,7 @@ LittlePlanet.prototype = Object.assign( Object.create( ImagePanorama.prototype )
 
         this.unregisterMouseEvents();
 
-        ImagePanorama.prototype.dispose.call( this );
+        ImagePanorama$1.prototype.dispose.call( this );
 
     }
 
@@ -6058,15 +6722,15 @@ LittlePlanet.prototype = Object.assign( Object.create( ImagePanorama.prototype )
  * @param {number} [size=10000] - Size of plane geometry
  * @param {number} [ratio=0.5]  - Ratio of plane geometry's height against width
  */
-function ImageLittlePlanet ( source, size, ratio ) {
+let ImageLittlePlanet$1 = class ImageLittlePlanet extends LittlePlanet$1 {
+    constructor ( source, size, ratio ) {
 
-    LittlePlanet.call( this, 'image', source, size, ratio );
+        super( 'image', source, size, ratio );
 
-}
+    }
+};
 
-ImageLittlePlanet.prototype = Object.assign( Object.create( LittlePlanet.prototype ), {
-
-    constructor: ImageLittlePlanet,
+Object.assign( ImageLittlePlanet$1.prototype, {
 
     /**
      * On loaded with texture
@@ -6078,7 +6742,7 @@ ImageLittlePlanet.prototype = Object.assign( Object.create( LittlePlanet.prototy
 
         this.updateTexture( texture );
 
-        LittlePlanet.prototype.onLoad.call( this, texture );
+        LittlePlanet$1.prototype.onLoad.call( this, texture );
 
     },
     
@@ -6090,7 +6754,8 @@ ImageLittlePlanet.prototype = Object.assign( Object.create( LittlePlanet.prototy
      */
     updateTexture: function ( texture ) {
 
-        texture.minFilter = texture.magFilter = LinearFilter;
+        texture.minFilter = texture.magFilter = THREE.LinearFilter;
+        texture.colorSpace = THREE.SRGBColorSpace;
 		
         this.material.uniforms[ 'tDiffuse' ].value = texture;
 
@@ -6111,7 +6776,7 @@ ImageLittlePlanet.prototype = Object.assign( Object.create( LittlePlanet.prototy
 
         }
 
-        LittlePlanet.prototype.dispose.call( this );
+        LittlePlanet$1.prototype.dispose.call( this );
 
     }
 
@@ -6123,27 +6788,27 @@ ImageLittlePlanet.prototype = Object.assign( Object.create( LittlePlanet.prototy
  * @param {object} - camera constraints
  * @constructor
  */
-function CameraPanorama ( constraints ) {
+let CameraPanorama$1 = class CameraPanorama extends Panorama$1 {
+    constructor ( constraints ) {
 
-    const radius = 5000;
-    const geometry = new SphereBufferGeometry( radius, 60, 40 );
-    const material = new MeshBasicMaterial( { visible: false });
+        const radius = 5000;
+        const geometry = new THREE.SphereGeometry( radius, 60, 40 );
+        const material = new THREE.MeshBasicMaterial( { visible: false });
 
-    Panorama.call( this, geometry, material );
+        super( geometry, material );
 
-    this.media = new Media( constraints );
-    this.radius = radius;
+        this.media = new Media$1( constraints );
+        this.radius = radius;
 
-    this.addEventListener( 'enter', this.start.bind( this ) );
-    this.addEventListener( 'leave', this.stop.bind( this ) );
-    this.addEventListener( 'panolens-container', this.onPanolensContainer.bind( this ) );
-    this.addEventListener( 'panolens-scene', this.onPanolensScene.bind( this ) );
+        this.addEventListener( 'enter', this.start.bind( this ) );
+        this.addEventListener( 'leave', this.stop.bind( this ) );
+        this.addEventListener( 'panolens-container', this.onPanolensContainer.bind( this ) );
+        this.addEventListener( 'panolens-scene', this.onPanolensScene.bind( this ) );
 
-}
+    }
+};
 
-CameraPanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
-
-    constructor: CameraPanorama,
+Object.assign( CameraPanorama$1.prototype, {
 
     /**
      * On container event
@@ -6216,7 +6881,7 @@ function OrbitControls ( object, domElement ) {
      * "target" sets the location of focus, where the control orbits around
      * and where it pans with respect to.
      */
-    this.target = new Vector3();
+    this.target = new THREE.Vector3();
 
     // center is old, deprecated; use "target" instead
     this.center = this.target;
@@ -6257,7 +6922,7 @@ function OrbitControls ( object, domElement ) {
 
     // Momentum
   	this.momentumDampingFactor = 0.90;
-  	this.momentumScalingFactor = -0.005;
+    this.momentumScalingFactor = -5e-3;
   	this.momentumKeydownFactor = 20;
 
   	// Fov
@@ -6278,7 +6943,7 @@ function OrbitControls ( object, domElement ) {
     this.keys = { LEFT: 37, UP: 38, RIGHT: 39, BOTTOM: 40 };
 
     // Mouse buttons
-    this.mouseButtons = { ORBIT: MOUSE.LEFT, ZOOM: MOUSE.MIDDLE, PAN: MOUSE.RIGHT };
+    this.mouseButtons = { ORBIT: THREE.MOUSE.LEFT, ZOOM: THREE.MOUSE.MIDDLE, PAN: THREE.MOUSE.RIGHT };
 
     /*
      * //////////
@@ -6290,30 +6955,30 @@ function OrbitControls ( object, domElement ) {
     var EPS = 10e-8;
     var MEPS = 10e-5;
 
-    var rotateStart = new Vector2();
-    var rotateEnd = new Vector2();
-    var rotateDelta = new Vector2();
+    var rotateStart = new THREE.Vector2();
+    var rotateEnd = new THREE.Vector2();
+    var rotateDelta = new THREE.Vector2();
 
-    var panStart = new Vector2();
-    var panEnd = new Vector2();
-    var panDelta = new Vector2();
-    var panOffset = new Vector3();
+    var panStart = new THREE.Vector2();
+    var panEnd = new THREE.Vector2();
+    var panDelta = new THREE.Vector2();
+    var panOffset = new THREE.Vector3();
 
-    var offset = new Vector3();
+    var offset = new THREE.Vector3();
 
-    var dollyStart = new Vector2();
-    var dollyEnd = new Vector2();
-    var dollyDelta = new Vector2();
+    var dollyStart = new THREE.Vector2();
+    var dollyEnd = new THREE.Vector2();
+    var dollyDelta = new THREE.Vector2();
 
     var theta = 0;
     var phi = 0;
     var phiDelta = 0;
     var thetaDelta = 0;
     var scale = 1;
-    var pan = new Vector3();
+    var pan = new THREE.Vector3();
 
-    var lastPosition = new Vector3();
-    var lastQuaternion = new Quaternion();
+    var lastPosition = new THREE.Vector3();
+    var lastQuaternion = new THREE.Quaternion();
 
     var momentumLeft = 0, momentumUp = 0;
     var eventPrevious;
@@ -6333,8 +6998,8 @@ function OrbitControls ( object, domElement ) {
 
     // so camera.up is the orbit axis
 
-    var quat = new Quaternion().setFromUnitVectors( object.up, new Vector3( 0, 1, 0 ) );
-    var quatInverse = quat.clone().inverse();
+    var quat = new THREE.Quaternion().setFromUnitVectors( object.up, new THREE.Vector3( 0, 1, 0 ) );
+    var quatInverse = quat.clone().invert();
 
     // events
 
@@ -6410,7 +7075,7 @@ function OrbitControls ( object, domElement ) {
 
         var element = scope.domElement === document ? scope.domElement.body : scope.domElement;
 
-        if ( scope.object instanceof PerspectiveCamera ) {
+        if ( scope.object instanceof THREE.PerspectiveCamera ) {
 
             // perspective
             var position = scope.object.position;
@@ -6424,7 +7089,7 @@ function OrbitControls ( object, domElement ) {
             scope.panLeft( 2 * deltaX * targetDistance / element.clientHeight );
             scope.panUp( 2 * deltaY * targetDistance / element.clientHeight );
 
-        } else if ( scope.object instanceof OrthographicCamera ) {
+        } else if ( scope.object instanceof THREE.OrthographicCamera ) {
 
             // orthographic
             scope.panLeft( deltaX * (scope.object.right - scope.object.left) / element.clientWidth );
@@ -6465,11 +7130,11 @@ function OrbitControls ( object, domElement ) {
 
         }
 
-        if ( scope.object instanceof PerspectiveCamera ) {
+        if ( scope.object instanceof THREE.PerspectiveCamera ) {
 
             scale /= dollyScale;
 
-        } else if ( scope.object instanceof OrthographicCamera ) {
+        } else if ( scope.object instanceof THREE.OrthographicCamera ) {
 
             scope.object.zoom = Math.max( this.minZoom, Math.min( this.maxZoom, this.object.zoom * dollyScale ) );
             scope.object.updateProjectionMatrix();
@@ -6491,11 +7156,11 @@ function OrbitControls ( object, domElement ) {
 
         }
 
-        if ( scope.object instanceof PerspectiveCamera ) {
+        if ( scope.object instanceof THREE.PerspectiveCamera ) {
 
             scale *= dollyScale;
 
-        } else if ( scope.object instanceof OrthographicCamera ) {
+        } else if ( scope.object instanceof THREE.OrthographicCamera ) {
 
             scope.object.zoom = Math.max( this.minZoom, Math.min( this.maxZoom, this.object.zoom / dollyScale ) );
             scope.object.updateProjectionMatrix();
@@ -7047,7 +7712,7 @@ function OrbitControls ( object, domElement ) {
     this.update();
 
 }
-OrbitControls.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
+OrbitControls.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype ), {
 
     constructor: OrbitControls
 
@@ -7110,8 +7775,8 @@ function DeviceOrientationControls ( camera, domElement ) {
         event.preventDefault();
         event.stopPropagation();
 
-        rotY += Math$1.degToRad( ( event.touches[ 0 ].pageX - tempX ) / 4 );
-        rotX += Math$1.degToRad( ( tempY - event.touches[ 0 ].pageY ) / 4 );
+        rotY += THREE.MathUtils.degToRad( ( event.touches[ 0 ].pageX - tempX ) / 4 );
+        rotX += THREE.MathUtils.degToRad( ( tempY - event.touches[ 0 ].pageY ) / 4 );
 
         scope.updateAlphaOffsetAngle( rotY );
 
@@ -7124,36 +7789,36 @@ function DeviceOrientationControls ( camera, domElement ) {
 
     var setCameraQuaternion = function( quaternion, alpha, beta, gamma, orient ) {
 
-        var zee = new Vector3( 0, 0, 1 );
+        var zee = new THREE.Vector3( 0, 0, 1 );
 
-        var euler = new Euler();
+        var euler = new THREE.Euler();
 
-        var q0 = new Quaternion();
+        var q0 = new THREE.Quaternion();
 
-        var q1 = new Quaternion( - Math.sqrt( 0.5 ), 0, 0, Math.sqrt( 0.5 ) ); // - PI/2 around the x-axis
+        var q1 = new THREE.Quaternion( - Math.sqrt( 0.5 ), 0, 0, Math.sqrt( 0.5 ) ); // - PI/2 around the x-axis
 
         var vectorFingerY;
-        var fingerQY = new Quaternion();
-        var fingerQX = new Quaternion();
+        var fingerQY = new THREE.Quaternion();
+        var fingerQX = new THREE.Quaternion();
 
         if ( scope.screenOrientation == 0 ) {
 
-            vectorFingerY = new Vector3( 1, 0, 0 );
+            vectorFingerY = new THREE.Vector3( 1, 0, 0 );
             fingerQY.setFromAxisAngle( vectorFingerY, -rotX );
 
         } else if ( scope.screenOrientation == 180 ) {
 
-            vectorFingerY = new Vector3( 1, 0, 0 );
+            vectorFingerY = new THREE.Vector3( 1, 0, 0 );
             fingerQY.setFromAxisAngle( vectorFingerY, rotX );
 
         } else if ( scope.screenOrientation == 90 ) {
 
-            vectorFingerY = new Vector3( 0, 1, 0 );
+            vectorFingerY = new THREE.Vector3( 0, 1, 0 );
             fingerQY.setFromAxisAngle( vectorFingerY, rotX );
 
-        } else if ( scope.screenOrientation == - 90) {
+        } else if ( scope.screenOrientation == -90) {
 
-            vectorFingerY = new Vector3( 0, 1, 0 );
+            vectorFingerY = new THREE.Vector3( 0, 1, 0 );
             fingerQY.setFromAxisAngle( vectorFingerY, -rotX );
 
         }
@@ -7203,10 +7868,10 @@ function DeviceOrientationControls ( camera, domElement ) {
 
         if ( scope.enabled === false ) return;
 
-        var alpha = scope.deviceOrientation.alpha ? Math$1.degToRad( scope.deviceOrientation.alpha ) + scope.alphaOffsetAngle : 0; // Z
-        var beta = scope.deviceOrientation.beta ? Math$1.degToRad( scope.deviceOrientation.beta ) : 0; // X'
-        var gamma = scope.deviceOrientation.gamma ? Math$1.degToRad( scope.deviceOrientation.gamma ) : 0; // Y''
-        var orient = scope.screenOrientation ? Math$1.degToRad( scope.screenOrientation ) : 0; // O
+        var alpha = scope.deviceOrientation.alpha ? THREE.MathUtils.degToRad( scope.deviceOrientation.alpha ) + scope.alphaOffsetAngle : 0; // Z
+        var beta = scope.deviceOrientation.beta ? THREE.MathUtils.degToRad( scope.deviceOrientation.beta ) : 0; // X'
+        var gamma = scope.deviceOrientation.gamma ? THREE.MathUtils.degToRad( scope.deviceOrientation.gamma ) : 0; // Y''
+        var orient = scope.screenOrientation ? THREE.MathUtils.degToRad( scope.screenOrientation ) : 0; // O
 
         setCameraQuaternion( scope.camera.quaternion, alpha, beta, gamma, orient );
         scope.alpha = alpha;
@@ -7231,7 +7896,7 @@ function DeviceOrientationControls ( camera, domElement ) {
     this.connect();
 
 }
-DeviceOrientationControls.prototype = Object.assign( Object.create( EventDispatcher.prototype), {
+DeviceOrientationControls.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype), {
 
     constructor: DeviceOrientationControls
 
@@ -7245,16 +7910,16 @@ DeviceOrientationControls.prototype = Object.assign( Object.create( EventDispatc
  */
 function CardboardEffect ( renderer ) {
 
-    var _camera = new OrthographicCamera( - 1, 1, 1, - 1, 0, 1 );
+    var _camera = new THREE.OrthographicCamera( -1, 1, 1, -1, 0, 1 );
 
-    var _scene = new Scene();
+    var _scene = new THREE.Scene();
 
-    var _stereo = new StereoCamera();
+    var _stereo = new THREE.StereoCamera();
     _stereo.aspect = 0.5;
 
-    var _params = { minFilter: LinearFilter, magFilter: NearestFilter, format: RGBAFormat };
+    var _params = { minFilter: THREE.LinearFilter, magFilter: THREE.NearestFilter, format: THREE.RGBAFormat };
 
-    var _renderTarget = new WebGLRenderTarget( 512, 512, _params );
+    var _renderTarget = new THREE.WebGLRenderTarget( 512, 512, _params );
     _renderTarget.scissorTest = true;
     _renderTarget.texture.generateMipmaps = false;
 
@@ -7263,9 +7928,9 @@ function CardboardEffect ( renderer ) {
      * https://github.com/borismus/webvr-boilerplate/blob/master/src/distortion/barrel-distortion-fragment.js
      */
 
-    var distortion = new Vector2( 0.441, 0.156 );
+    var distortion = new THREE.Vector2( 0.441, 0.156 );
 
-    var geometry = new PlaneBufferGeometry( 1, 1, 10, 20 ).removeAttribute( 'normal' ).toNonIndexed();
+    var geometry = new THREE.PlaneGeometry( 1, 1, 10, 20 ).deleteAttribute( 'normal' ).toNonIndexed();
 
     var positions = geometry.attributes.position.array;
     var uvs = geometry.attributes.uv.array;
@@ -7282,7 +7947,7 @@ function CardboardEffect ( renderer ) {
     uvs2.set( uvs );
     uvs2.set( uvs, uvs.length );
 
-    var vector = new Vector2();
+    var vector = new THREE.Vector2();
     var length = positions.length / 3;
 
     for ( var i = 0, l = positions2.length / 3; i < l; i ++ ) {
@@ -7307,8 +7972,8 @@ function CardboardEffect ( renderer ) {
 
     //
 
-    var material = new MeshBasicMaterial( { map: _renderTarget.texture } );
-    var mesh = new Mesh( geometry, material );
+    var material = new THREE.MeshBasicMaterial( { map: _renderTarget.texture } );
+    var mesh = new THREE.Mesh( geometry, material );
     _scene.add( mesh );
 
     //
@@ -7364,9 +8029,9 @@ function CardboardEffect ( renderer ) {
  */
 const StereoEffect = function ( renderer ) {
 
-    var _stereo = new StereoCamera();
+    var _stereo = new THREE.StereoCamera();
     _stereo.aspect = 0.5;
-    var size = new Vector2();
+    var size = new THREE.Vector2();
 
     this.setEyeSeparation = function ( eyeSep ) {
 
@@ -7433,7 +8098,7 @@ const StereoEffect = function ( renderer ) {
  * @param {number}  [options.autoRotateSpeed=2.0] - Auto rotate speed as in degree per second. Positive is counter-clockwise and negative is clockwise.
  * @param {number}  [options.autoRotateActivationDuration=5000] - Duration before auto rotatation when no user interactivity in ms
  */
-function Viewer ( options ) {
+function Viewer$1 ( options ) {
 
     let container;
 
@@ -7485,10 +8150,10 @@ function Viewer ( options ) {
 
     this.container = container;
 
-    this.camera = options.camera || new PerspectiveCamera( this.options.cameraFov, this.container.clientWidth / this.container.clientHeight, 1, 10000 );
-    this.scene = options.scene || new Scene();
-    this.renderer = options.renderer || new WebGLRenderer( { alpha: true, antialias: false } );
-    this.sceneReticle = new Scene();
+    this.camera = options.camera || new THREE.PerspectiveCamera( this.options.cameraFov, this.container.clientWidth / this.container.clientHeight, 1, 10000 );
+    this.scene = options.scene || new THREE.Scene();
+    this.renderer = options.renderer || new THREE.WebGLRenderer( { alpha: true, antialias: false } );
+    this.sceneReticle = new THREE.Scene();
 
     this.viewIndicatorSize = this.options.indicatorSize;
 
@@ -7505,14 +8170,14 @@ function Viewer ( options ) {
     this.pressEntityObject = null;
     this.pressObject = null;
 
-    this.raycaster = new Raycaster();
-    this.raycasterPoint = new Vector2();
-    this.userMouse = new Vector2();
+    this.raycaster = new THREE.Raycaster();
+    this.raycasterPoint = new THREE.Vector2();
+    this.userMouse = new THREE.Vector2();
     this.updateCallbacks = [];
     this.requestAnimationId = null;
 
-    this.cameraFrustum = new Frustum();
-    this.cameraViewProjectionMatrix = new Matrix4();
+    this.cameraFrustum = new THREE.Frustum();
+    this.cameraViewProjectionMatrix = new THREE.Matrix4();
 
     this.autoRotateRequestId = null;
 
@@ -7527,17 +8192,14 @@ function Viewer ( options ) {
     this.HANDLER_WINDOW_RESIZE = this.onWindowResize.bind( this );
     this.HANDLER_KEY_DOWN = this.onKeyDown.bind( this );
     this.HANDLER_KEY_UP = this.onKeyUp.bind( this );
-    this.HANDLER_TAP = this.onTap.bind( this, {
-        clientX: this.container.clientWidth / 2,
-        clientY: this.container.clientHeight / 2
-    } );
+    this.HANDLER_TAP = this.onReticleTap.bind( this );
 
     // Flag for infospot output
     this.OUTPUT_INFOSPOT = false;
 
     // Animations
-    this.tweenLeftAnimation = new Tween.Tween();
-    this.tweenUpAnimation = new Tween.Tween();
+    this.tweenLeftAnimation = new TWEEN.Tween();
+    this.tweenUpAnimation = new TWEEN.Tween();
 
     // Renderer
     this.renderer.setPixelRatio( window.devicePixelRatio );
@@ -7628,9 +8290,9 @@ function Viewer ( options ) {
     this.animate.call( this );
 
 }
-Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
+Viewer$1.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype ), {
 
-    constructor: Viewer,
+    constructor: Viewer$1,
 
     /**
      * Add an object to the scene
@@ -7664,13 +8326,13 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
         }
 
         // All object added to scene being passed with container
-        if ( object instanceof Panorama && object.dispatchEvent ) {
+        if ( object instanceof Panorama$1 && object.dispatchEvent ) {
 
             object.dispatchEvent( { type: 'panolens-container', container: this.container } );
 
         }
 
-        if ( object instanceof CameraPanorama ) {
+        if ( object instanceof CameraPanorama$1 ) {
 
             object.dispatchEvent( { type: 'panolens-scene', scene: this.scene } );
 
@@ -7724,8 +8386,9 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
 
         }
 
-        const widget = new Widget( this.container );
-        widget.addEventListener( 'panolens-viewer-handler', this.eventHandler.bind( this ) );
+        const widget = new Widget$1( this.container );
+        this.HANDLER_WIDGET = this.eventHandler.bind( this );
+        widget.addEventListener( 'panolens-viewer-handler', this.HANDLER_WIDGET );
         widget.addControlBar();
         array.forEach( buttonName => {
 
@@ -7814,6 +8477,7 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
      */
     activateWidgetItem: function ( controlIndex, mode ) {
 
+        if ( !this.widget ) { return; }
         const mainMenu = this.widget.mainMenu;
         const ControlMenuItem = mainMenu.children[ 0 ];
         const ModeMenuItem = mainMenu.children[ 1 ];
@@ -8009,8 +8673,12 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
         // Register mouse event and unregister reticle event
         if ( !this.options.enableReticle ) {
 
+            this.reticle.end();
             this.reticle.hide();
             this.unregisterReticleEvent();
+            const hovered = this.hoverObject;
+            this.hoverObject = undefined;
+            hovered?.dispatchEvent?.( { type: 'hoverleave' } );
             this.registerMouseAndTouchEvents();
 
         } else {
@@ -8055,7 +8723,7 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
      */
     toggleVideoPlay: function ( pause ) {
 
-        if ( this.panorama instanceof VideoPanorama ) {
+        if ( this.panorama instanceof VideoPanorama$1 ) {
 
             /**
              * Toggle video event
@@ -8077,7 +8745,7 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
      */
     setVideoCurrentTime: function ( percentage ) {
 
-        if ( this.panorama instanceof VideoPanorama ) {
+        if ( this.panorama instanceof VideoPanorama$1 ) {
 
             /**
              * Setting video time event
@@ -8212,12 +8880,12 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
         pano.addEventListener( 'enter-fade-start', this.setCameraControl.bind( this ) );
 
         // Show and hide widget event only when it's VideoPanorama
-        if ( pano instanceof VideoPanorama ) {
+        if ( pano instanceof VideoPanorama$1 ) {
 
             pano.addEventListener( 'enter-fade-start', this.showVideoWidget.bind( this ) );
             pano.addEventListener( 'leave', function () {
 
-                if ( !(this.panorama instanceof VideoPanorama) ) {
+                if ( !(this.panorama instanceof VideoPanorama$1) ) {
 
                     this.hideVideoWidget.call( this );
 
@@ -8384,10 +9052,6 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
             this.camera.position.copy( this.panorama.position );
 
             break;
-
-        default:
-
-            break;
         }
 
         this.control.update();
@@ -8446,9 +9110,9 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
      */
     checkSpriteInViewport: function ( sprite ) {
 
-        this.camera.matrixWorldInverse.getInverse( this.camera.matrixWorld );
+        this.camera.matrixWorldInverse.copy( this.camera.matrixWorld ).invert();
         this.cameraViewProjectionMatrix.multiplyMatrices( this.camera.projectionMatrix, this.camera.matrixWorldInverse );
-        this.cameraFrustum.setFromMatrix( this.cameraViewProjectionMatrix );
+        this.cameraFrustum.setFromProjectionMatrix( this.cameraViewProjectionMatrix );
 
         return sprite.visible && this.cameraFrustum.intersectsSprite( sprite );
 
@@ -8473,7 +9137,7 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
      */
     addReticle: function () {
 
-        this.reticle = new Reticle( 0xffffff, true, this.options.dwellTime );
+        this.reticle = new Reticle$1( 0xffffff, true, this.options.dwellTime );
         this.reticle.hide();
         this.camera.add( this.reticle );
         this.sceneReticle.add( this.camera );
@@ -8506,16 +9170,16 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
         }
 
         duration = duration !== undefined ? duration : 1000;
-        easing = easing || Tween.Easing.Exponential.Out;
+        easing = easing || TWEEN.Easing.Exponential.Out;
 
         let scope, ha, va, chv, cvv, hv, vv, vptc, ov, nv;
 
         scope = this;
 
-        chv = this.camera.getWorldDirection( new Vector3() );
+        chv = this.camera.getWorldDirection( new THREE.Vector3() );
         cvv = chv.clone();
 
-        vptc = this.panorama.getWorldPosition( new Vector3() ).sub( this.camera.getWorldPosition( new Vector3() ) );
+        vptc = this.panorama.getWorldPosition( new THREE.Vector3() ).sub( this.camera.getWorldPosition( new THREE.Vector3() ) );
 
         hv = vector.clone();
         // Scale effect
@@ -8538,7 +9202,7 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
         this.tweenLeftAnimation.stop();
         this.tweenUpAnimation.stop();
 
-        this.tweenLeftAnimation = new Tween.Tween( ov )
+        this.tweenLeftAnimation = new TWEEN.Tween( ov )
             .to( { left: ha }, duration )
             .easing( easing )
             .onUpdate(function(ov){
@@ -8547,7 +9211,7 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
             })
             .start();
 
-        this.tweenUpAnimation = new Tween.Tween( ov )
+        this.tweenUpAnimation = new TWEEN.Tween( ov )
             .to( { up: va }, duration )
             .easing( easing )
             .onUpdate(function(ov){
@@ -8581,13 +9245,13 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
 
         if ( isUnderScalePlaceHolder ) {
 
-            const invertXVector = new Vector3( -1, 1, 1 );
+            const invertXVector = new THREE.Vector3( -1, 1, 1 );
 
-            this.tweenControlCenter( object.getWorldPosition( new Vector3() ).multiply( invertXVector ), duration, easing );
+            this.tweenControlCenter( object.getWorldPosition( new THREE.Vector3() ).multiply( invertXVector ), duration, easing );
 
         } else {
 
-            this.tweenControlCenter( object.getWorldPosition( new Vector3() ), duration, easing );
+            this.tweenControlCenter( object.getWorldPosition( new THREE.Vector3() ), duration, easing );
 
         }
 
@@ -8695,8 +9359,8 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
         if ( intersects.length > 0 ) {
 
             const point = intersects[ 0 ].point.clone();
-            const converter = new Vector3( -1, 1, 1 );
-            const world = this.panorama.getWorldPosition( new Vector3() );
+            const converter = new THREE.Vector3( -1, 1, 1 );
+            const world = this.panorama.getWorldPosition( new THREE.Vector3() );
             point.sub( world ).multiply( converter );
 
             const position = {
@@ -8726,9 +9390,6 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
 
             case 'overlay':
                 this.outputDivElement.textContent = message;
-                break;
-
-            default:
                 break;
 
             }
@@ -8816,7 +9477,7 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
 
         if ( type === 'click' ) {
 
-            const { options: { autoHideInfospot, autoHideControlBar }, panorama, toggleControlBar } = this;
+            const { options: { autoHideInfospot, autoHideControlBar }, panorama } = this;
 
             if ( autoHideInfospot && panorama ) {
 
@@ -8826,7 +9487,7 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
 
             if ( autoHideControlBar ) {
 
-                toggleControlBar();
+                this.toggleControlBar();
 
             }
 
@@ -8940,8 +9601,8 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
                         this.hoverObject.dispatchEvent( { type: 'hoverenter', mouseEvent: event } );
 
                         // Start reticle timer
-                        if ( this.options.autoReticleSelect && this.options.enableReticle || this.tempEnableReticle ) {
-                            this.reticle.start( this.onTap.bind( this, event, 'click' ) );
+                        if ( this.options.autoReticleSelect && ( this.options.enableReticle || this.tempEnableReticle ) ) {
+                            this.reticle.start( this.onReticleTap.bind( this, 'click' ) );
                         }
 
                     }
@@ -9015,7 +9676,7 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
         }
 
         // Infospot handler
-        if ( intersect && intersect instanceof Infospot ) {
+        if ( intersect && intersect instanceof Infospot$1 ) {
 
             this.infospot = intersect;
 			
@@ -9156,21 +9817,21 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
      */
     update: function () {
 
-        Tween.update();
+        TWEEN.update();
 
         this.updateCallbacks.forEach( function( callback ){ callback(); } );
 
         this.control.update();
 
         this.scene.traverse( function( child ){
-            if ( child instanceof Infospot 
+            if ( child instanceof Infospot$1
 				&& child.element 
 				&& ( this.hoverObject === child 
 					|| child.element.style.display !== 'none' 
 					|| (child.element.left && child.element.left.style.display !== 'none')
 					|| (child.element.right && child.element.right.style.display !== 'none') ) ) {
                 if ( this.checkSpriteInViewport( child ) ) {
-                    const { x, y } = this.getScreenVector( child.getWorldPosition( new Vector3() ) );
+                    const { x, y } = this.getScreenVector( child.getWorldPosition( new THREE.Vector3() ) );
                     child.translateElement( x, y );
                 } else {
                     child.onDismiss();
@@ -9293,12 +9954,18 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
      */
     updateReticleEvent: function () {
 
-        const clientX = this.container.clientWidth / 2 + this.container.offsetLeft;
-        const clientY = this.container.clientHeight / 2;
+        this.unregisterReticleEvent();
+        this.registerReticleEvent();
 
-        this.removeUpdateCallback( this.HANDLER_TAP );
-        this.HANDLER_TAP = this.onTap.bind( this, { clientX, clientY } );
-        this.addUpdateCallback( this.HANDLER_TAP );
+    },
+
+    onReticleTap: function ( type ) {
+
+        const { left, top } = this.container.getBoundingClientRect();
+        return this.onTap( {
+            clientX: left + this.container.clientWidth / 2,
+            clientY: top + this.container.clientHeight / 2
+        }, type );
 
     },
 
@@ -9344,6 +10011,11 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
         this.tweenLeftAnimation.stop();
         this.tweenUpAnimation.stop();
 
+        // A pending dwell must not activate a target after teardown.
+        this.reticle.end();
+        this.unregisterReticleEvent();
+        this.hoverObject = undefined;
+
         // Unregister dom event listeners
         this.unregisterEventListeners();
 
@@ -9357,7 +10029,7 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
 
             }
 
-            if ( object instanceof Panorama || object instanceof Infospot ) {
+            if ( object instanceof Panorama$1 || object instanceof Infospot$1 ) {
 
                 object.dispose();
                 object = null;
@@ -9375,15 +10047,16 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
         // dispose widget
         if ( this.widget ) {
 
+            this.widget.removeEventListener( 'panolens-viewer-handler', this.HANDLER_WIDGET );
             this.widget.dispose();
             this.widget = null;
 
         }
 
         // clear cache
-        if ( Cache && Cache.enabled ) {
+        if ( THREE.Cache && THREE.Cache.enabled ) {
 
-            Cache.clear();
+            THREE.Cache.clear();
 
         }
 
@@ -9409,7 +10082,7 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
      */
     onPanoramaDispose: function ( panorama ) {
 
-        if ( panorama instanceof VideoPanorama ) {
+        if ( panorama instanceof VideoPanorama$1 ) {
 
             this.hideVideoWidget();
 
@@ -9452,7 +10125,7 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
 
         function loadViewIndicator ( asyncEvent ) {
 
-            if ( asyncEvent.loaded === 0 ) return;
+            if ( !asyncEvent.target.responseXML ) return;
 
             const viewIndicatorDiv = asyncEvent.target.responseXML.documentElement;
             viewIndicatorDiv.style.width = scope.viewIndicatorSize + 'px';
@@ -9470,8 +10143,8 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
             const setIndicatorD = function () {
 
                 scope.radius = scope.viewIndicatorSize * 0.225;
-                scope.currentPanoAngle = scope.camera.rotation.y - Math$1.degToRad( 90 );
-                scope.fovAngle = Math$1.degToRad( scope.camera.fov ) ;
+                scope.currentPanoAngle = scope.camera.rotation.y - THREE.MathUtils.degToRad( 90 );
+                scope.fovAngle = THREE.MathUtils.degToRad( scope.camera.fov ) ;
                 scope.leftAngle = -scope.currentPanoAngle - scope.fovAngle / 2;
                 scope.rightAngle = -scope.currentPanoAngle + scope.fovAngle / 2;
                 scope.leftX = scope.radius * Math.cos( scope.leftAngle );
@@ -9506,7 +10179,7 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
             viewIndicatorDiv.addEventListener( 'mouseleave', indicatorOnMouseLeave );
         }
 
-        this.loadAsyncRequest( DataImage.ViewIndicator, loadViewIndicator );
+        this.loadAsyncRequest( DataImage$1.ViewIndicator, loadViewIndicator );
 
     },
 
@@ -9541,11 +10214,35 @@ Viewer.prototype = Object.assign( Object.create( EventDispatcher.prototype ), {
      */
     clearAllCache: function () {
 
-        Cache.clear();
+        THREE.Cache.clear();
 
     }
 
 } );
+
+var runtime = /*#__PURE__*/Object.freeze({
+	__proto__: null,
+	BasicPanorama: BasicPanorama$1,
+	CameraPanorama: CameraPanorama$1,
+	CubePanorama: CubePanorama$1,
+	CubeTextureLoader: CubeTextureLoader$1,
+	DataImage: DataImage$1,
+	EmptyPanorama: EmptyPanorama$1,
+	GoogleStreetviewPanorama: GoogleStreetviewPanorama$1,
+	ImageLittlePlanet: ImageLittlePlanet$1,
+	ImageLoader: ImageLoader$1,
+	ImagePanorama: ImagePanorama$1,
+	Infospot: Infospot$1,
+	LittlePlanet: LittlePlanet$1,
+	Media: Media$1,
+	Panorama: Panorama$1,
+	Reticle: Reticle$1,
+	TWEEN: TWEEN,
+	TextureLoader: TextureLoader$1,
+	VideoPanorama: VideoPanorama$1,
+	Viewer: Viewer$1,
+	Widget: Widget$1
+});
 
 if ( REVISION$1 != THREE_REVISION ) {
 
@@ -9558,6 +10255,38 @@ if ( REVISION$1 != THREE_REVISION ) {
  * @author pchen66
  * @namespace PANOLENS
  */
-window.TWEEN = Tween;
 
-export { BasicPanorama, CONTROLS, CameraPanorama, CubePanorama, CubeTextureLoader, DataImage, EmptyPanorama, GoogleStreetviewPanorama, ImageLittlePlanet, ImageLoader, ImagePanorama, Infospot, LittlePlanet, MODES, Media, Panorama, REVISION, Reticle, THREE_REVISION, THREE_VERSION, TextureLoader, VERSION, VideoPanorama, Viewer, Widget };
+/* Share constructors and the animation clock across bundles using the same Three.js. */
+const key = Symbol.for( `sbolel/panolens.js@${VERSION$1}/runtimes` );
+if ( !globalThis[ key ] ) {
+    Object.defineProperty( globalThis, key, { value: new WeakMap() } );
+}
+const runtimes = globalThis[ key ];
+if ( !runtimes.has( Mesh ) ) { runtimes.set( Mesh, runtime ); }
+const shared = runtimes.get( Mesh );
+
+if ( typeof window !== 'undefined' ) { window.TWEEN = shared.TWEEN; }
+
+const {
+    DataImage,
+    ImageLoader,
+    TextureLoader,
+    CubeTextureLoader,
+    Media,
+    Reticle,
+    Infospot,
+    Widget,
+    Panorama,
+    ImagePanorama,
+    EmptyPanorama,
+    CubePanorama,
+    BasicPanorama,
+    VideoPanorama,
+    GoogleStreetviewPanorama,
+    LittlePlanet,
+    ImageLittlePlanet,
+    CameraPanorama,
+    Viewer
+} = shared;
+
+export { BasicPanorama, CONTROLS, CONTROL_BUTTONS, CameraPanorama, CubePanorama, CubeTextureLoader, DataImage, EmptyPanorama, GoogleStreetviewPanorama, ImageLittlePlanet, ImageLoader, ImagePanorama, Infospot, LittlePlanet, MODES, Media, OUTPUTS, Panorama, REVISION, Reticle, THREE_REVISION, THREE_VERSION, TextureLoader, VERSION$1 as VERSION, VideoPanorama, Viewer, Widget };

@@ -1,4 +1,4 @@
-import { Panorama } from './Panorama';
+import { Panorama } from './Panorama.js';
 import * as THREE from 'three';
 
 /**
@@ -14,43 +14,43 @@ import * as THREE from 'three';
  * @param {string} [options.crossOrigin="anonymous"] - Sets the cross-origin attribute for the video, which allows for cross-origin videos in some browsers (Firefox, Chrome). Set to either "anonymous" or "use-credentials".
  * @param {number} [radius=5000] - The minimum radius for this panoram
  */
-function VideoPanorama ( src, options = {} ) {
+class VideoPanorama extends Panorama {
+    constructor ( src, options = {} ) {
 
-    const radius = 5000;
-    const geometry = new THREE.SphereBufferGeometry( radius, 60, 40 );
-    const material = new THREE.MeshBasicMaterial( { opacity: 0, transparent: true } );
+        const radius = 5000;
+        const geometry = new THREE.SphereGeometry( radius, 60, 40 );
+        const material = new THREE.MeshBasicMaterial( { opacity: 0, transparent: true } );
 
-    Panorama.call( this, geometry, material );
+        super( geometry, material );
 
-    this.src = src;
+        this.src = src;
 
-    this.options = {
+        this.options = {
 
-        videoElement: document.createElement( 'video' ),
-        loop: true,
-        muted: true,
-        autoplay: false,
-        playsinline: true,
-        crossOrigin: 'anonymous'
+            videoElement: document.createElement( 'video' ),
+            loop: true,
+            muted: true,
+            autoplay: false,
+            playsinline: true,
+            crossOrigin: 'anonymous'
 
-    };
+        };
 
-    Object.assign( this.options, options );
+        Object.assign( this.options, options );
 
-    this.videoElement = this.options.videoElement;
-    this.videoProgress = 0;
-    this.radius = radius;
+        this.videoElement = this.options.videoElement;
+        this.videoProgress = 0;
+        this.radius = radius;
 
-    this.addEventListener( 'leave', this.pauseVideo.bind( this ) );
-    this.addEventListener( 'enter-fade-start', this.resumeVideoProgress.bind( this ) );
-    this.addEventListener( 'video-toggle', this.toggleVideo.bind( this ) );
-    this.addEventListener( 'video-time', this.setVideoCurrentTime.bind( this ) );
+        this.addEventListener( 'leave', this.pauseVideo.bind( this ) );
+        this.addEventListener( 'enter-fade-start', this.resumeVideoProgress.bind( this ) );
+        this.addEventListener( 'video-toggle', this.toggleVideo.bind( this ) );
+        this.addEventListener( 'video-time', this.setVideoCurrentTime.bind( this ) );
 
-};
+    }
+}
 
-VideoPanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
-
-    constructor: VideoPanorama,
+Object.assign( VideoPanorama.prototype, {
 
     isMobile: function () {
 
@@ -214,7 +214,7 @@ VideoPanorama.prototype = Object.assign( Object.create( Panorama.prototype ), {
         const videoTexture = new THREE.VideoTexture( video );
         videoTexture.minFilter = THREE.LinearFilter;
         videoTexture.magFilter = THREE.LinearFilter;
-        videoTexture.format = THREE.RGBFormat;
+        videoTexture.colorSpace = THREE.SRGBColorSpace;
 
         this.updateTexture( videoTexture );
 	

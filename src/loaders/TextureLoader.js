@@ -19,16 +19,13 @@ const TextureLoader = {
      */
     load: function ( url, onLoad = () => {}, onProgress, onError ) {
 
-        var texture = new THREE.Texture(); 
+        var texture = new THREE.Texture();
 
         ImageLoader.load( url, function ( image ) {
 
             texture.image = image;
 
-            // JPEGs can't have an alpha channel, so memory can be saved by storing them as RGB.
-            const isJPEG = url.search( /\.(jpg|jpeg)$/ ) > 0 || url.search( /^data\:image\/jpeg/ ) === 0;
-
-            texture.format = isJPEG ? THREE.RGBFormat : THREE.RGBAFormat;
+            texture.colorSpace = THREE.SRGBColorSpace;
             texture.needsUpdate = true;
 
             onLoad( texture );

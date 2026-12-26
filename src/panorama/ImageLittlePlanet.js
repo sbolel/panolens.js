@@ -1,4 +1,4 @@
-import { LittlePlanet } from './LittlePlanet';
+import { LittlePlanet } from './LittlePlanet.js';
 import * as THREE from 'three';
 
 /**
@@ -8,15 +8,15 @@ import * as THREE from 'three';
  * @param {number} [size=10000] - Size of plane geometry
  * @param {number} [ratio=0.5]  - Ratio of plane geometry's height against width
  */
-function ImageLittlePlanet ( source, size, ratio ) {
+class ImageLittlePlanet extends LittlePlanet {
+    constructor ( source, size, ratio ) {
 
-    LittlePlanet.call( this, 'image', source, size, ratio );
+        super( 'image', source, size, ratio );
 
+    }
 }
 
-ImageLittlePlanet.prototype = Object.assign( Object.create( LittlePlanet.prototype ), {
-
-    constructor: ImageLittlePlanet,
+Object.assign( ImageLittlePlanet.prototype, {
 
     /**
      * On loaded with texture
@@ -41,6 +41,7 @@ ImageLittlePlanet.prototype = Object.assign( Object.create( LittlePlanet.prototy
     updateTexture: function ( texture ) {
 
         texture.minFilter = texture.magFilter = THREE.LinearFilter;
+        texture.colorSpace = THREE.SRGBColorSpace;
 		
         this.material.uniforms[ 'tDiffuse' ].value = texture;
 

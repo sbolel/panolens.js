@@ -1,15 +1,35 @@
-import browserEnv from 'browser-env';
-import { XMLHttpRequest } from 'xmlhttprequest';
 
 global.desktopUserAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.80 Safari/537.36';
 global.mobileUserAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 10_3_1 like Mac OS X) AppleWebKit/603.1.30 (KHTML, like Gecko) Version/10.0 Mobile/14E304 Safari/602.1';
 global.userAgent = global.desktopUserAgent;
 
-browserEnv(['window', 'HTMLElement', 'HTMLImageElement', 'HTMLScriptElement', 'performance', 'DOMParser']);
-window.requestAnimationFrame = func => { return setTimeout( func, 16.67 ) };
-window.cancelAnimationFrame = id => { clearTimeout( id ) };
+global.window = Object.assign( new EventTarget(), {
+    Event,
+    setTimeout,
+    clearTimeout,
+    CustomEvent,
+    KeyboardEvent: class extends Event {
+        constructor( type, options ) {
+            super( type, options );
+            this.key = options.key;
+            this.keyCode = options.keyCode;
+            this.code = options.code;
+        }
+    },
+    navigator: {},
+    URL: class extends URL {},
+    HTMLElement: class {},
+    HTMLImageElement: class {},
+    HTMLScriptElement: class {},
+    devicePixelRatio: 1
+} );
+global.HTMLElement = window.HTMLElement;
+global.HTMLImageElement = window.HTMLImageElement;
+global.HTMLScriptElement = window.HTMLScriptElement;
+window.requestAnimationFrame = callback => setTimeout( () => callback( performance.now() ), 16.67 );
+window.cancelAnimationFrame = id => clearTimeout( id );
 window.Blob = function(){};
-window.URL.createObjectURL = () => {};
+window.URL.createObjectURL = () => 'blob:test';
 window.URL.revokeObjectURL = () => {};
 window.innerWidth = 1920;
 window.innerHeight = 1080;
@@ -51,65 +71,36 @@ window.navigator.__defineGetter__('mediaDevices', function () {
 	};
 	return { enumerateDevices, getUserMedia };
 });
-window.XMLHttpRequest = (function () {
+window.XMLHttpRequest = class {
+    constructor () {
+        this.listeners = new Map();
+        this.status = 200;
+        this.response = new ArrayBuffer( 0 );
+    }
 
-    const request = new XMLHttpRequest();
-    const listeners = {};
-    const oldAdd = request.addEventListener;
-    const oldDispatch = request.dispatchEvent;
+    open () {}
 
-    request.addEventListener = ( type, listener ) => {
+    getResponseHeader () { return null; }
 
-        if ( !listeners[ type ] ) listeners[ type ] = [];
-        listeners[ type ].push( listener );
+    addEventListener ( type, listener ) {
+        const listeners = this.listeners.get( type ) || [];
+        listeners.push( listener );
+        this.listeners.set( type, listeners );
+    }
 
-        oldAdd( type, listener );
-
-    };
-
-    request.dispatchEvent = ( type, event ) => {
-
-        if ( listeners[ type ] ) {
-
-			listeners[ type ].forEach( listener => { listener( event ); } );
-
-		}
-
-        oldDispatch( type );
-
-    };
-
-    request.onreadystatechange = function() {
-
-        if ( this.readyState === 1  ) {
-            
-            request.dispatchEvent( 'progress', { loaded: 1, total: 1, lengthComputable: true } );
-        }
-
-        if ( this.readyState === 4  ) {
-
-			const mockEvent = { loaded: 1, target: { responseXML: {documentElement: {}}}, currentTarget: { response: '' } };
-
-			if ( request.onloadend ) {
-
-				request.onloadend( mockEvent );
-
-			} else {
-
-				request.dispatchEvent( 'loadend', mockEvent );
-
-			}
-			
-        }
-    };
-    
-    return function XMLHttpRequest () {
-
-        return request;
-
-    };
-
-})();
+    send () {
+        queueMicrotask( () => {
+            const event = {
+                loaded: 1, total: 1, lengthComputable: true,
+                target: { responseXML: { documentElement: new customElement() } }, currentTarget: this
+            };
+            for ( const type of [ 'progress', 'load', 'loadend' ] ) {
+                for ( const listener of this.listeners.get( type ) || [] ) listener( event );
+            }
+            this.onloadend?.( event );
+        } );
+    }
+};
 
 const customDocument = function () {
 
@@ -350,6 +341,7 @@ customElement.prototype = Object.assign( Object.create( window.HTMLElement.proto
 function customImage () {
 
 	customElement.call( this );
+	this.complete = false;
 	
 	setTimeout( function () {
 
@@ -359,6 +351,7 @@ function customImage () {
 
 	setTimeout( function () {
 
+		this.complete = true;
 		this.dispatchEvent( { type: 'load' } );
 
 	}.bind( this ), 2000 );
@@ -415,11 +408,13 @@ function customVideo () {
 
 	this.play = function () {
 		this.paused = false;
-		playIntervalId = setInterval( onTimeUpdate, 10 );
+		playIntervalId ??= setInterval( onTimeUpdate, 10 ).unref();
 		return Promise.resolve();
 	};
 	this.pause = function () {
 		this.paused = true;
+		clearInterval( playIntervalId );
+		playIntervalId = null;
 	};
 
 	this.load = function () {
@@ -556,7 +551,7 @@ const customCanvas = function () {
 	this.addEventListener = function () {};
 	this.getContext = function ( contextName ) {
 
-		if ( contextName === "webgl" ) {
+		if ( contextName === "webgl2" ) {
 
 			return new customWebGLContext();
 

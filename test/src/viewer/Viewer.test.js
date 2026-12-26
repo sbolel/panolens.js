@@ -1,30 +1,32 @@
+import { callbackTest } from '../../callback-test.js';
 import test from 'ava';
 import { join } from 'path';
 import * as THREE from 'three';
-import TWEEN from '@tweenjs/tween.js';
-import { Viewer } from '../../../src/viewer/Viewer';
-import { ImagePanorama } from '../../../src/panorama/ImagePanorama';
-import { Infospot } from '../../../src/infospot/Infospot';
-import { CONTROLS, MODES } from '../../../src/Constants';
-import { OrbitControls } from '../../../src/lib/controls/OrbitControls';
-import { DeviceOrientationControls } from '../../../src/lib/controls/DeviceOrientationControls';
-import { CardboardEffect } from '../../../src/lib/effects/CardboardEffect';
-import { StereoEffect } from '../../../src/lib/effects/StereoEffect';
-import { DataImage } from '../../../src/DataImage';
-import { CubePanorama } from '../../../src/panorama/CubePanorama';
-import { EmptyPanorama } from '../../../src/panorama/EmptyPanorama';
-import { Panorama } from '../../../src/panorama/Panorama';
-import { BasicPanorama } from '../../../src/panorama/BasicPanorama';
-import { CameraPanorama } from '../../../src/panorama/CameraPanorama';
-import { GoogleStreetviewPanorama } from '../../../src/panorama/GoogleStreetviewPanorama';
-import { LittlePlanet } from '../../../src/panorama/LittlePlanet';
-import { ImageLittlePlanet } from '../../../src/panorama/ImageLittlePlanet';
-import { VideoPanorama } from '../../../src/panorama/VideoPanorama';
+import TWEEN from '../../../src/Tween.js';
+import { Viewer } from '../../../src/viewer/Viewer.js';
+import { ImagePanorama } from '../../../src/panorama/ImagePanorama.js';
+import { Infospot } from '../../../src/infospot/Infospot.js';
+import { CONTROLS, MODES } from '../../../src/Constants.js';
+import { OrbitControls } from '../../../src/lib/controls/OrbitControls.js';
+import { DeviceOrientationControls } from '../../../src/lib/controls/DeviceOrientationControls.js';
+import { CardboardEffect } from '../../../src/lib/effects/CardboardEffect.js';
+import { StereoEffect } from '../../../src/lib/effects/StereoEffect.js';
+import { DataImage } from '../../../src/DataImage.js';
+import { CubePanorama } from '../../../src/panorama/CubePanorama.js';
+import { EmptyPanorama } from '../../../src/panorama/EmptyPanorama.js';
+import { Panorama } from '../../../src/panorama/Panorama.js';
+import { BasicPanorama } from '../../../src/panorama/BasicPanorama.js';
+import { CameraPanorama } from '../../../src/panorama/CameraPanorama.js';
+import { GoogleStreetviewPanorama } from '../../../src/panorama/GoogleStreetviewPanorama.js';
+import { LittlePlanet } from '../../../src/panorama/LittlePlanet.js';
+import { ImageLittlePlanet } from '../../../src/panorama/ImageLittlePlanet.js';
+import { VideoPanorama } from '../../../src/panorama/VideoPanorama.js';
 
 const localImageFolder = '../../../example/asset/textures/equirectangular';
-const cabinImageURL = join( __dirname, localImageFolder, 'cabin.jpg' );
+const cabinImageURL = join( import.meta.dirname, localImageFolder, 'cabin.jpg' );
 
 const intervalId = setInterval(() => TWEEN.update(), 16);
+const viewers = new Set();
 const keyboardDownEvent = new window.KeyboardEvent( 'keydown', {
     bubbles: true,
     cancelable: true,
@@ -35,6 +37,35 @@ const keyboardUpEvent = new window.KeyboardEvent( 'keyup', {
     cancelable: true,
     key: 'Control'
 });
+
+// Viewer unit tests inject the renderer supported by its public options. The
+// browser smoke test exercises Three's actual WebGL2 renderer.
+function createViewer ( options = {} ) {
+    const renderer = {
+        domElement: document.createElement( 'canvas' ),
+        setPixelRatio () {},
+        getPixelRatio () { return 1; },
+        setClearColor () {},
+        setSize ( width, height ) { this.size = { width, height }; },
+        getSize ( size ) { return size.set( this.size.width, this.size.height ); },
+        clear () {},
+        clearDepth () {},
+        render () {},
+        setScissorTest () {},
+        setScissor () {},
+        setViewport () {},
+        setRenderTarget () {},
+        dispose () {}
+    };
+    const viewer = new Viewer( { renderer, ...options } );
+    viewers.add( viewer );
+    return viewer;
+}
+
+test.after.always( () => {
+    clearInterval( intervalId );
+    for ( const viewer of viewers ) viewer.destroy();
+} );
 
 test.beforeEach(t => {
     const common = {
@@ -85,7 +116,7 @@ test.beforeEach(t => {
     };
 
     t.context = {
-        viewer: new Viewer(),
+        viewer: createViewer(),
         start: () => window.requestAnimationFrame( fireEvent ),
         end: () => {}
     };
@@ -94,7 +125,7 @@ test.beforeEach(t => {
 
 test('Initialize Viewer without Container', t => {
 
-    const viewer = new Viewer();
+    const viewer = createViewer();
     const panorama = new ImagePanorama( cabinImageURL );
     viewer.add( panorama );
     t.is(panorama.parent, viewer.scene);
@@ -104,18 +135,18 @@ test('Initialize Viewer without Container', t => {
 test('Initialize Viewer with Container', t => {
 
     const container = document.createElement( 'div' );
-    const viewer = new Viewer( { container } );
+    const viewer = createViewer( { container } );
     const panorama = new ImagePanorama( cabinImageURL );
     viewer.add( panorama );
     t.is(panorama.parent, viewer.scene);
 
 });
 
-test.cb('Panorama Enter and Leave', t => {
+callbackTest(test, 'Panorama Enter and Leave', (t, end) => {
 
     t.plan(3);
     const pass = () => t.pass();
-    const viewer = new Viewer();
+    const viewer = createViewer();
     const panorama1 = new ImagePanorama( cabinImageURL );
     const panorama2 = new ImagePanorama( cabinImageURL );
     const advance = () => {
@@ -124,7 +155,7 @@ test.cb('Panorama Enter and Leave', t => {
 
     panorama1.addEventListener( 'enter', pass ); // yes
     panorama1.addEventListener( 'leave', pass ); // yes
-    panorama1.addEventListener( 'leave-complete', () => t.end() )
+    panorama1.addEventListener( 'leave-complete', () => end() )
     panorama2.addEventListener( 'enter', pass ); // yes
     panorama2.addEventListener( 'leave', pass ); // no
     viewer.add( panorama1, panorama2 );
@@ -134,7 +165,7 @@ test.cb('Panorama Enter and Leave', t => {
 });
 
 test('Validate Non-Default Options', t => {
-    const viewer = new Viewer( {
+    const viewer = createViewer( {
         controlButtons: ['fullscreen', 'setting', 'video', 'dummy'],
         autoHideControlBar: true,
         autoHideInfospot: false,
@@ -160,22 +191,24 @@ test('Validate Non-Default Options', t => {
     t.false(viewer.OrbitControls.autoRotate);
 });
 
-test.cb('Mouse Down, Move and Up', t => {
+callbackTest(test, 'Mouse Down, Move and Up', (t, done) => {
+    const end = () => { t.pass(); done(); };
 
-    const viewer = new Viewer( { autoRotate: true, autoRotateActivationDuration: 50 } );
+    const viewer = createViewer( { autoRotate: true, autoRotateActivationDuration: 50 } );
     const panorama = new ImagePanorama( cabinImageURL );
 
     viewer.add( panorama );
 
     t.context.viewer = viewer;
-    t.context.end = () => t.end();
+    t.context.end = () => end();
     t.context.start();
 
 });
 
-test.cb('Infospot with mouse events', t => {
+callbackTest(test, 'Infospot with mouse events', (t, done) => {
+    const end = () => { t.pass(); done(); };
     
-    const viewer = new Viewer();
+    const viewer = createViewer();
     const panorama = new ImagePanorama( cabinImageURL );
     const infospot = new Infospot();
 
@@ -183,15 +216,16 @@ test.cb('Infospot with mouse events', t => {
     viewer.add( panorama );
 
     t.context.viewer = viewer;
-    t.context.end = () => t.end();
+    t.context.end = () => end();
     t.context.start();
 
 });
 
 
-test.cb('Output positions with mouse events - console', t => {
+callbackTest(test, 'Output positions with mouse events - console', (t, done) => {
+    const end = () => { t.pass(); done(); };
     
-    const viewer = new Viewer( { output: 'console' } );
+    const viewer = createViewer( { output: 'console' } );
     const panorama = new ImagePanorama( cabinImageURL );
 
     viewer.add( panorama );
@@ -199,7 +233,7 @@ test.cb('Output positions with mouse events - console', t => {
     t.context.viewer = viewer;
     t.context.end = () => {
         window.dispatchEvent( keyboardUpEvent );
-        t.end();
+        end();
     };
     t.context.start();
 
@@ -207,9 +241,10 @@ test.cb('Output positions with mouse events - console', t => {
 
 });
 
-test.cb('Output positions with mouse events - event', t => {
+callbackTest(test, 'Output positions with mouse events - event', (t, done) => {
+    const end = () => { t.pass(); done(); };
 
-    const viewer = new Viewer( { output: 'event' } );
+    const viewer = createViewer( { output: 'event' } );
     const panorama = new ImagePanorama( cabinImageURL );
 
     viewer.add( panorama );
@@ -217,7 +252,7 @@ test.cb('Output positions with mouse events - event', t => {
     t.context.viewer = viewer;
     t.context.end = () => {
         window.dispatchEvent( keyboardUpEvent );
-        t.end();
+        end();
     };
     t.context.start();
 
@@ -225,9 +260,10 @@ test.cb('Output positions with mouse events - event', t => {
 
 });
 
-test.cb('Output positions with mouse events - overlay', t => {
+callbackTest(test, 'Output positions with mouse events - overlay', (t, done) => {
+    const end = () => { t.pass(); done(); };
     
-    const viewer = new Viewer( { output: 'overlay' } );
+    const viewer = createViewer( { output: 'overlay' } );
     const panorama = new ImagePanorama( cabinImageURL );
 
     viewer.add( panorama );
@@ -235,7 +271,7 @@ test.cb('Output positions with mouse events - overlay', t => {
     t.context.viewer = viewer;
     t.context.end = () => {
         window.dispatchEvent( keyboardUpEvent );
-        t.end();
+        end();
     };
     t.context.start();
 
@@ -244,7 +280,7 @@ test.cb('Output positions with mouse events - overlay', t => {
 
 test('Enable and Disable Controls', t => {
     
-    const viewer = new Viewer();
+    const viewer = createViewer();
     const panorama = new ImagePanorama( cabinImageURL );
 
     viewer.add( panorama );
@@ -262,7 +298,7 @@ test('Enable and Disable Controls', t => {
 
 test('Enable and Disable Effects', t => {
     t.plan(6);
-    const viewer = new Viewer();
+    const viewer = createViewer();
     const panorama = new ImagePanorama( cabinImageURL );
     viewer.addEventListener( 'mode-change', () => t.pass() );
 
@@ -277,9 +313,10 @@ test('Enable and Disable Effects', t => {
 
 });
 
-test.cb('Infospot Focus', t => {
+callbackTest(test, 'Infospot Focus', (t, done) => {
+    const end = () => { t.pass(); done(); };
     
-    const viewer = new Viewer( { enableReticle: true, dwellTime: 60 } );
+    const viewer = createViewer( { enableReticle: true, dwellTime: 60 } );
     const panorama = new ImagePanorama( cabinImageURL );
     const infospot = new Infospot( 500, DataImage.WhiteTile, false );
 
@@ -287,7 +324,7 @@ test.cb('Infospot Focus', t => {
     infospot.addHoverText( 'panolens' );
     infospot.addEventListener( 'click', () => {
         infospot.focus( 20, TWEEN.Easing.Exponential.Out );
-        t.end();
+        end();
     } );
 
     panorama.add( infospot );
@@ -297,9 +334,9 @@ test.cb('Infospot Focus', t => {
     t.context.start();
 });
 
-test.cb('Add and Remove Panoramas with Window Resize', t => {
+callbackTest(test, 'Add and Remove Panoramas with Window Resize', (t, end) => {
 
-    const viewer = new Viewer( { enableReticle: true, dwellTime: 60 } );
+    const viewer = createViewer( { enableReticle: true, dwellTime: 60 } );
     const panorama = new Panorama();
     const empty = new EmptyPanorama();
     const image = new ImagePanorama( cabinImageURL );
@@ -330,10 +367,11 @@ test.cb('Add and Remove Panoramas with Window Resize', t => {
     setTimeout( () => {
 
         viewer.destroy();
+        viewers.delete( viewer );
         t.falsy(viewer.widget);
         t.falsy(image.geometry);
         t.falsy(image.material);
-        t.end();
+        end();
 
     }, 5000 );
 
@@ -342,7 +380,7 @@ test.cb('Add and Remove Panoramas with Window Resize', t => {
 
 test('Tween control center by object', t => {
 
-    const viewer = new Viewer( { enableReticle: true, dwellTime: 60 } );
+    const viewer = createViewer( { enableReticle: true, dwellTime: 60 } );
     const panorama = new Panorama();
     const box = new THREE.Mesh( new THREE.BoxGeometry( 100, 100, 100 ), new THREE.MeshNormalMaterial() );
     box.position.set( 100, 0, -4000)
@@ -361,7 +399,7 @@ test('Tween control center by object', t => {
 });
 
 test('Append Custom Control Widget', t => {
-    const viewer = new Viewer( { enableReticle: true, dwellTime: 60 } );
+    const viewer = createViewer( { enableReticle: true, dwellTime: 60 } );
     const panorama = new Panorama();
     const config1 = {
         style: {
@@ -384,4 +422,109 @@ test('Append Custom Control Widget', t => {
     t.true( viewer.widget.barElement.contains( item1 ) );
     viewer.widget.barElement.removeChild( item2 );
     t.false( viewer.widget.barElement.contains( item2 ) );
+});
+test('A stationary canvas click toggles the control bar on its own viewer', t => {
+    const viewer = createViewer({ autoHideControlBar: true });
+    viewer.add(new Panorama());
+    const target = document.createElement('div');
+    target.classList.add('panolens-canvas');
+    const event = { target, clientX: 30, clientY: 30, preventDefault() {} };
+    for (const hidden of [true, false]) {
+        viewer.onMouseDown(event);
+        viewer.onMouseUp(event);
+        t.is(viewer.widget.barElement.isHidden, hidden);
+    }
+});
+
+test('Reticle hover and dwell clicks follow the embedded viewer as it scrolls', t => {
+    const viewer = createViewer({ controlBar: false });
+    const { container } = viewer;
+    let bounds = { left: 35, top: 218 };
+    container.getBoundingClientRect = () => bounds;
+    const pano = new Panorama();
+    const target = new THREE.Mesh(new THREE.BoxGeometry(100, 100, 100), new THREE.MeshBasicMaterial());
+    target.position.set(0, 0, -2000);
+    pano.add(target);
+    viewer.add(pano);
+    viewer.scene.updateMatrixWorld(true);
+    viewer.camera.updateMatrixWorld(true);
+    let dwell;
+    viewer.reticle.start = callback => { dwell = callback; };
+    const ray = () => viewer.raycasterPoint.toArray();
+    viewer.enableReticleControl();
+    viewer.HANDLER_TAP();
+    t.deepEqual(ray(), [0, 0]);
+    t.is(viewer.hoverObject, target);
+    t.is(typeof dwell, 'function');
+    bounds = { left: -13, top: 48 };
+    let clicks = 0;
+    target.addEventListener('click', () => { clicks++; });
+    dwell();
+    t.deepEqual(ray(), [0, 0]);
+    viewer.HANDLER_TAP();
+    t.deepEqual(ray(), [0, 0]);
+    t.is(clicks, 1);
+});
+
+function centeredViewer(options = {}) {
+    const viewer = createViewer({ controlBar: false, ...options });
+    const pano = new Panorama();
+    const target = new THREE.Mesh(new THREE.BoxGeometry(100, 100, 100), new THREE.MeshBasicMaterial());
+    target.position.set(0, 0, -2000);
+    pano.add(target);
+    viewer.add(pano);
+    viewer.scene.updateMatrixWorld(true);
+    viewer.camera.updateMatrixWorld(true);
+    return { viewer, target };
+}
+
+test('Reticle selection opt-out still permits hover without starting a dwell', t => {
+    for (const enableReticle of [true, false]) {
+        const { viewer, target } = centeredViewer({ enableReticle, autoReticleSelect: false });
+        if (!enableReticle) viewer.enableEffect(MODES.STEREO);
+        viewer.HANDLER_TAP();
+        t.is(viewer.hoverObject, target);
+        t.is(viewer.reticle.timerId, null);
+        t.is(viewer.reticle.callback, null);
+    }
+});
+
+test('Leaving immersive modes cancels dwell and permits a fresh hover', t => {
+    const { viewer, target } = centeredViewer();
+    let leaves = 0;
+    target.addEventListener('hoverleave', () => { leaves++; });
+    for (const mode of [MODES.CARDBOARD, MODES.STEREO]) {
+        viewer.enableEffect(mode);
+        viewer.HANDLER_TAP();
+        t.is(viewer.hoverObject, target);
+        t.is(typeof viewer.reticle.callback, 'function');
+        viewer.disableEffect();
+        t.is(viewer.reticle.callback, null);
+        t.is(viewer.reticle.timerId, null);
+        t.falsy(viewer.hoverObject);
+    }
+    t.is(leaves, 2);
+});
+
+test.serial('Destroyed viewers detach all fullscreen events and widget commands', t => {
+    const supported = document.fullscreenEnabled;
+    document.fullscreenEnabled = true;
+    t.teardown(() => { document.fullscreenEnabled = supported; });
+    const types = ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'];
+    for (let i = 0; i < 2; i++) {
+        const viewer = createViewer({ controlButtons: ['fullscreen'] });
+        const widget = viewer.widget;
+        let resizes = 0;
+        let commands = 0;
+        viewer.onWindowResize = () => { resizes++; };
+        widget.addEventListener('panolens-viewer-handler', () => { commands++; });
+        for (const type of types) document.dispatchEvent({ type });
+        t.is(resizes, types.length);
+        viewer.destroy();
+        viewers.delete(viewer);
+        for (const type of types) document.dispatchEvent({ type });
+        t.is(commands, types.length);
+        widget.dispatchEvent({ type: 'panolens-viewer-handler', method: 'onWindowResize' });
+        t.is(resizes, types.length);
+    }
 });

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { DataImage } from '../DataImage';
-import { MODES } from '../Constants';
-import { TextureLoader } from '../loaders/TextureLoader';
-import TWEEN from '@tweenjs/tween.js';
+import { DataImage } from '../DataImage.js';
+import { MODES } from '../Constants.js';
+import { TextureLoader } from '../loaders/TextureLoader.js';
+import TWEEN from '../Tween.js';
 
 /**
  * @classdesc Information spot attached to panorama
@@ -11,105 +11,105 @@ import TWEEN from '@tweenjs/tween.js';
  * @param {string} [imageSrc=PANOLENS.DataImage.Info] - Image overlay info
  * @param {boolean} [animated=true] - Enable default hover animation
  */
-function Infospot ( scale = 300, imageSrc, animated ) {
-	
-    const duration = 500, scaleFactor = 1.3;
+class Infospot extends THREE.Sprite {
+    constructor ( scale = 300, imageSrc, animated ) {
 
-    imageSrc = imageSrc || DataImage.Info;
+        const duration = 500, scaleFactor = 1.3;
 
-    THREE.Sprite.call( this );
+        imageSrc = imageSrc || DataImage.Info;
 
-    this.type = 'infospot';
+        super();
 
-    this.animated = animated !== undefined ? animated : true;
-    this.isHovering = false;
+        this.type = 'infospot';
 
-    /*
-     * TODO: Three.js bug hotfix for sprite raycasting r104
-     * https://github.com/mrdoob/three.js/issues/14624
-     */
-    this.frustumCulled = false;
+        this.animated = animated !== undefined ? animated : true;
+        this.isHovering = false;
 
-    this.element = null;
-    this.toPanorama = null;
-    this.cursorStyle = null;
+        /*
+         * TODO: Three.js bug hotfix for sprite raycasting r104
+         * https://github.com/mrdoob/three.js/issues/14624
+         */
+        this.frustumCulled = false;
 
-    this.mode = MODES.NORMAL;
+        this.element = null;
+        this.toPanorama = null;
+        this.cursorStyle = null;
 
-    this.scale.set( scale, scale, 1 );
-    this.rotation.y = Math.PI;
+        this.mode = MODES.NORMAL;
 
-    this.container = null;
+        this.scale.set( scale, scale, 1 );
+        this.rotation.y = Math.PI;
 
-    this.originalRaycast = this.raycast;
+        this.container = null;
 
-    // Event Handler
-    this.HANDLER_FOCUS = null;	
+        this.originalRaycast = this.raycast;
 
-    this.material.side = THREE.DoubleSide;
-    this.material.depthTest = false;
-    this.material.transparent = true;
-    this.material.opacity = 0;
+        // Event Handler
+        this.HANDLER_FOCUS = null;
 
-    this.scaleUpAnimation = new TWEEN.Tween();
-    this.scaleDownAnimation = new TWEEN.Tween();
+        this.material.side = THREE.DoubleSide;
+        this.material.depthTest = false;
+        this.material.transparent = true;
+        this.material.opacity = 0;
+
+        this.scaleUpAnimation = new TWEEN.Tween();
+        this.scaleDownAnimation = new TWEEN.Tween();
 
 
-    const postLoad = function ( texture ) {
+        const postLoad = function ( texture ) {
 
-        if ( !this.material ) { return; }
+            if ( !this.material ) { return; }
 
-        const ratio = texture.image.width / texture.image.height;
-        const textureScale = new THREE.Vector3();
+            const ratio = texture.image.width / texture.image.height;
+            const textureScale = new THREE.Vector3();
 
-        texture.image.width = texture.image.naturalWidth || 64;
-        texture.image.height = texture.image.naturalHeight || 64;
+            texture.image.width = texture.image.naturalWidth || 64;
+            texture.image.height = texture.image.naturalHeight || 64;
 
-        this.scale.set( ratio * scale, scale, 1 );
+            this.scale.set( ratio * scale, scale, 1 );
 
-        textureScale.copy( this.scale );
+            textureScale.copy( this.scale );
 
-        this.scaleUpAnimation = new TWEEN.Tween( this.scale )
-            .to( { x: textureScale.x * scaleFactor, y: textureScale.y * scaleFactor }, duration )
-            .easing( TWEEN.Easing.Elastic.Out );
+            this.scaleUpAnimation = new TWEEN.Tween( this.scale )
+                .to( { x: textureScale.x * scaleFactor, y: textureScale.y * scaleFactor }, duration )
+                .easing( TWEEN.Easing.Elastic.Out );
 
-        this.scaleDownAnimation = new TWEEN.Tween( this.scale )
-            .to( { x: textureScale.x, y: textureScale.y }, duration )
-            .easing( TWEEN.Easing.Elastic.Out );
+            this.scaleDownAnimation = new TWEEN.Tween( this.scale )
+                .to( { x: textureScale.x, y: textureScale.y }, duration )
+                .easing( TWEEN.Easing.Elastic.Out );
 
-        this.material.map = texture;
-        this.material.needsUpdate = true;
+            this.material.map = texture;
+            this.material.needsUpdate = true;
 
-    }.bind( this );
+        }.bind( this );
 
-    // Add show and hide animations
-    this.showAnimation = new TWEEN.Tween( this.material )
-        .to( { opacity: 1 }, duration )
-        .onStart( this.enableRaycast.bind( this, true ) )
-        .easing( TWEEN.Easing.Quartic.Out );
+        // Add show and hide animations
+        this.showAnimation = new TWEEN.Tween( this.material )
+            .to( { opacity: 1 }, duration )
+            .onStart( this.enableRaycast.bind( this, true ) )
+            .easing( TWEEN.Easing.Quartic.Out );
 
-    this.hideAnimation = new TWEEN.Tween( this.material )
-        .to( { opacity: 0 }, duration )
-        .onStart( this.enableRaycast.bind( this, false ) )
-        .easing( TWEEN.Easing.Quartic.Out );
+        this.hideAnimation = new TWEEN.Tween( this.material )
+            .to( { opacity: 0 }, duration )
+            .onStart( this.enableRaycast.bind( this, false ) )
+            .easing( TWEEN.Easing.Quartic.Out );
 
-    // Attach event listeners
-    this.addEventListener( 'click', this.onClick );
-    this.addEventListener( 'hover', this.onHover );
-    this.addEventListener( 'hoverenter', this.onHoverStart );
-    this.addEventListener( 'hoverleave', this.onHoverEnd );
-    this.addEventListener( 'panolens-dual-eye-effect', this.onDualEyeEffect );
-    this.addEventListener( 'panolens-container', this.setContainer.bind( this ) );
-    this.addEventListener( 'dismiss', this.onDismiss );
-    this.addEventListener( 'panolens-infospot-focus', this.setFocusMethod );
+        // Attach event listeners
+        this.addEventListener( 'click', this.onClick );
+        this.addEventListener( 'hover', this.onHover );
+        this.addEventListener( 'hoverenter', this.onHoverStart );
+        this.addEventListener( 'hoverleave', this.onHoverEnd );
+        this.addEventListener( 'panolens-dual-eye-effect', this.onDualEyeEffect );
+        this.addEventListener( 'panolens-container', this.setContainer.bind( this ) );
+        this.addEventListener( 'dismiss', this.onDismiss );
+        this.addEventListener( 'panolens-infospot-focus', this.setFocusMethod );
 
-    TextureLoader.load( imageSrc, postLoad );	
+        TextureLoader.load( imageSrc, postLoad );
 
-};
+    }
+}
 
-Infospot.prototype = Object.assign( Object.create( THREE.Sprite.prototype ), {
-
-    constructor: Infospot,
+Object.assign( Infospot.prototype, {
 
     /**
      * Set infospot container
@@ -583,7 +583,7 @@ Infospot.prototype = Object.assign( Object.create( THREE.Sprite.prototype ), {
         if ( animated ) {
 
             hideAnimation.stop();
-            showAnimation.delay( delay ).start();
+            showAnimation.stop().delay( delay ).start();
 
         } else {
 
@@ -612,7 +612,7 @@ Infospot.prototype = Object.assign( Object.create( THREE.Sprite.prototype ), {
         if ( animated ) {
 
             showAnimation.stop();
-            hideAnimation.delay( delay ).start();
+            hideAnimation.stop().delay( delay ).start();
 
         } else {
 

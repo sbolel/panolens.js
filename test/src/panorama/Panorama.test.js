@@ -1,10 +1,11 @@
+import { callbackTest } from '../../callback-test.js';
 import test from 'ava';
 import { join } from 'path';
 import * as THREE from 'three';
-import { Panorama } from '../../../src/panorama/Panorama';
-import { Infospot } from '../../../src/infospot/Infospot';
-import TWEEN from '@tweenjs/tween.js';
-import { DataImage } from '../../../src/DataImage';
+import { Panorama } from '../../../src/panorama/Panorama.js';
+import { Infospot } from '../../../src/infospot/Infospot.js';
+import TWEEN from '../../../src/Tween.js';
+import { DataImage } from '../../../src/DataImage.js';
 
 const panorama = new Panorama();
 const infospot = new Infospot();
@@ -54,7 +55,7 @@ test('Load Panorama', t => {
 
 test('Link Panorama', t => {
     const localImageFolder = '../../../example/asset/textures/';
-    const iconURL = join( __dirname, localImageFolder, 'danger.png' );
+    const iconURL = join( import.meta.dirname, localImageFolder, 'danger.png' );
     const iconScale = 100;
     const panorama1 = new Panorama();
     const panorama2 = new Panorama();
@@ -94,7 +95,7 @@ test('Reset Panorama', t => {
     t.is(panorama.children.length, 0 );
 });
 
-test.cb('toggleInfospotVisibility', t => {
+callbackTest(test, 'toggleInfospotVisibility', (t, end) => {
     const panorama = new Panorama();
     const infospot = new Infospot();
     const delay = 1000;
@@ -105,7 +106,7 @@ test.cb('toggleInfospotVisibility', t => {
     setTimeout( () => {
         clearInterval(intervalId);
         t.is(infospot.material.opacity, 0);
-        t.end();
+        end();
     }, duration + delay );
 });
 

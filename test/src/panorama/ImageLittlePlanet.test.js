@@ -1,21 +1,23 @@
+import { callbackTest } from '../../callback-test.js';
 import test from 'ava';
 import { join } from 'path';
-import { ImageLittlePlanet } from '../../../src/panorama/ImageLittlePlanet';
+import { ImageLittlePlanet } from '../../../src/panorama/ImageLittlePlanet.js';
 
 const localImageFolder = '../../../example/asset/textures/equirectangular';
-const cabinImageURL = join( __dirname, localImageFolder, 'cabin.jpg' );
+const cabinImageURL = join( import.meta.dirname, localImageFolder, 'cabin.jpg' );
 const container = document.createElement( 'div' );
 
-test.cb('Load Event', t => {
+callbackTest(test, 'Load Event', (t, done) => {
+    const end = () => { t.pass(); done(); };
     const panorama = new ImageLittlePlanet( cabinImageURL );
     panorama.setContainer( container );
     panorama.addEventListener( 'load', ()=>{
-        t.end();
+        end();
     } );
     panorama.load();
 });
 
-test.cb('Dispose', t => {
+callbackTest(test, 'Dispose', (t, end) => {
     const panorama = new ImageLittlePlanet( cabinImageURL );
     panorama.setContainer( container );
     panorama.addEventListener( 'load', ()=>{
@@ -23,7 +25,7 @@ test.cb('Dispose', t => {
         t.falsy(panorama.geometry);
         t.falsy(panorama.material);
         t.falsy(panorama.parent);
-        t.end();
+        end();
     } );
     panorama.load();
 });

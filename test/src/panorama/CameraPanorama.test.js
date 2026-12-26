@@ -1,10 +1,12 @@
+import { callbackTest } from '../../callback-test.js';
 import test from 'ava';
-import { CameraPanorama } from '../../../src/panorama/CameraPanorama';
+import { CameraPanorama } from '../../../src/panorama/CameraPanorama.js';
 
-test.cb('Load Event', t => {
+callbackTest(test, 'Load Event', (t, done) => {
+    const end = () => { t.pass(); done(); };
     const panorama = new CameraPanorama();
     panorama.addEventListener( 'load', () => {
-        t.end();
+        end();
     } );
     panorama.load();
 });

@@ -3,28 +3,42 @@
  * @author pchen66
  * @namespace PANOLENS
  */
-export * from './Constants';
-export { DataImage } from './DataImage';
-export { ImageLoader } from './loaders/ImageLoader';
-export { TextureLoader } from './loaders/TextureLoader';
-export { CubeTextureLoader } from './loaders/CubeTextureLoader';
-export { Media } from './media/Media';
-export { Reticle } from './interface/Reticle';
-export { Infospot } from './infospot/Infospot';
-export { Widget } from './widget/Widget';
-export { Panorama } from './panorama/Panorama';
-export { ImagePanorama } from './panorama/ImagePanorama';
-export { EmptyPanorama } from './panorama/EmptyPanorama';
-export { CubePanorama } from './panorama/CubePanorama';
-export { BasicPanorama } from './panorama/BasicPanorama';
-export { VideoPanorama } from './panorama/VideoPanorama';
-export { GoogleStreetviewPanorama } from './panorama/GoogleStreetviewPanorama';
-export { LittlePlanet } from './panorama/LittlePlanet';
-export { ImageLittlePlanet } from './panorama/ImageLittlePlanet';
-export { CameraPanorama } from './panorama/CameraPanorama';
-export { Viewer } from './viewer/Viewer';
-import './Check';
+import { Mesh } from 'three';
+import { VERSION } from './Constants.js';
+import * as runtime from './Runtime.js';
+import './Check.js';
 
-// expose TWEEN
-import TWEEN from '@tweenjs/tween.js';
-window.TWEEN = TWEEN;
+export * from './Constants.js';
+
+/* Share constructors and the animation clock across bundles using the same Three.js. */
+const key = Symbol.for( `sbolel/panolens.js@${VERSION}/runtimes` );
+if ( !globalThis[ key ] ) {
+    Object.defineProperty( globalThis, key, { value: new WeakMap() } );
+}
+const runtimes = globalThis[ key ];
+if ( !runtimes.has( Mesh ) ) { runtimes.set( Mesh, runtime ); }
+const shared = runtimes.get( Mesh );
+
+if ( typeof window !== 'undefined' ) { window.TWEEN = shared.TWEEN; }
+
+export const {
+    DataImage,
+    ImageLoader,
+    TextureLoader,
+    CubeTextureLoader,
+    Media,
+    Reticle,
+    Infospot,
+    Widget,
+    Panorama,
+    ImagePanorama,
+    EmptyPanorama,
+    CubePanorama,
+    BasicPanorama,
+    VideoPanorama,
+    GoogleStreetviewPanorama,
+    LittlePlanet,
+    ImageLittlePlanet,
+    CameraPanorama,
+    Viewer
+} = shared;

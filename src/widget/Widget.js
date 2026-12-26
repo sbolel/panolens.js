@@ -1,5 +1,5 @@
-import { CONTROLS, MODES } from '../Constants';
-import { DataImage } from '../DataImage';
+import { CONTROLS, MODES } from '../Constants.js';
+import { DataImage } from '../DataImage.js';
 import * as THREE from 'three';
 
 /**
@@ -7,41 +7,40 @@ import * as THREE from 'three';
  * @constructor
  * @param {HTMLElement} container - A domElement where default control widget will be attached to
  */
-function Widget ( container ) {
+class Widget extends THREE.EventDispatcher {
+    constructor ( container ) {
+        super();
 
-    if ( !container ) {
+        if ( !container ) {
 
-        console.warn( 'PANOLENS.Widget: No container specified' );
+            console.warn( 'PANOLENS.Widget: No container specified' );
 
+        }
+
+
+        this.DEFAULT_TRANSITION  = 'all 0.27s ease';
+        this.TOUCH_ENABLED = !!(( 'ontouchstart' in window ) || window.DocumentTouch && document instanceof DocumentTouch);
+        this.PREVENT_EVENT_HANDLER = function ( event ) {
+            event.preventDefault();
+            event.stopPropagation();
+        };
+
+        this.container = container;
+
+        this.barElement = null;
+        this.fullscreenElement = null;
+        this.videoElement = null;
+        this.settingElement = null;
+
+        this.mainMenu = null;
+
+        this.activeMainItem = null;
+        this.activeSubMenu = null;
+        this.mask = null;
     }
-
-    THREE.EventDispatcher.call( this );
-
-    this.DEFAULT_TRANSITION  = 'all 0.27s ease';
-    this.TOUCH_ENABLED = !!(( 'ontouchstart' in window ) || window.DocumentTouch && document instanceof DocumentTouch);
-    this.PREVENT_EVENT_HANDLER = function ( event ) {
-        event.preventDefault();
-        event.stopPropagation();
-    };
-
-    this.container = container;
-
-    this.barElement = null;
-    this.fullscreenElement = null;
-    this.videoElement = null;
-    this.settingElement = null;
-
-    this.mainMenu = null;
-
-    this.activeMainItem = null;
-    this.activeSubMenu = null;
-    this.mask = null;
-
 }
 
-Widget.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype ), {
-
-    constructor: Widget,
+Object.assign( Widget.prototype, {
 
     /**
      * Add control bar
@@ -75,6 +74,10 @@ Widget.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
         bar.isHidden = false;
         bar.toggle = function () {
             bar.isHidden = !bar.isHidden;
+            bar.inert = bar.isHidden;
+            if ( bar.isHidden && scope.settingElement?.activated ) {
+                scope.settingElement.deactivate();
+            }
             styleTranslate = bar.isHidden ? 'translateY(0)' : 'translateY(-100%)';
             styleOpacity = bar.isHidden ? 0 : 1;
             bar.style.transform = bar.style.webkitTransform = bar.style.msTransform = styleTranslate;
@@ -123,18 +126,25 @@ Widget.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
         this.container.appendChild( bar );
 
         // Mask events
-        this.mask.addEventListener( 'mousemove', this.PREVENT_EVENT_HANDLER, true );
-        this.mask.addEventListener( 'mouseup', this.PREVENT_EVENT_HANDLER, true );
-        this.mask.addEventListener( 'mousedown', this.PREVENT_EVENT_HANDLER, true );
-        this.mask.addEventListener( scope.TOUCH_ENABLED ? 'touchend' : 'click', function ( event ) {
+        const pointerEvents = [ 'mousemove', 'mouseup', 'mousedown' ];
+        const closeEvent = scope.TOUCH_ENABLED ? 'touchend' : 'click';
+        const closeSettings = event => {
+            this.PREVENT_EVENT_HANDLER( event );
+            mask.hide();
+            this.settingElement?.deactivate();
+        };
 
-            event.preventDefault();
-            event.stopPropagation();
+        for ( const type of pointerEvents ) {
+            mask.addEventListener( type, this.PREVENT_EVENT_HANDLER, true );
+        }
+        mask.addEventListener( closeEvent, closeSettings );
 
-            scope.mask.hide();
-            scope.settingElement.deactivate();
-
-        }, false );
+        mask.dispose = () => {
+            for ( const type of pointerEvents ) {
+                mask.removeEventListener( type, this.PREVENT_EVENT_HANDLER, true );
+            }
+            mask.removeEventListener( closeEvent, closeSettings );
+        };
 
         // Event listener
         this.addEventListener( 'control-bar-toggle', bar.toggle );
@@ -421,7 +431,7 @@ Widget.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
             }
 
             this.style.backgroundImage = ( isFullscreen ) 
-                ? 'url("' + DataImage.FullscreenLeave + '")' 
+                ? 'url("' + DataImage.FullscreenLeave + '")'
                 : 'url("' + DataImage.FullscreenEnter + '")';
 
         }
@@ -433,7 +443,7 @@ Widget.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
                 isFullscreen = !isFullscreen; 
 
                 item.style.backgroundImage = ( isFullscreen ) 
-                    ? 'url("' + DataImage.FullscreenLeave + '")' 
+                    ? 'url("' + DataImage.FullscreenLeave + '")'
                     : 'url("' + DataImage.FullscreenEnter + '")';
 
             }
@@ -450,20 +460,25 @@ Widget.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
 
         }
 
-        document.addEventListener( 'fullscreenchange', onFullScreenChange, false );
-        document.addEventListener( 'webkitfullscreenchange', onFullScreenChange, false );
-        document.addEventListener( 'mozfullscreenchange', onFullScreenChange, false );
-        document.addEventListener( 'MSFullscreenChange', onFullScreenChange, false );
+        const events = [ 'fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange' ];
+        for ( const type of events ) {
+            document.addEventListener( type, onFullScreenChange );
+        }
 
         item = this.createCustomItem( { 
 
             style: { 
 
-                backgroundImage: 'url("' + DataImage.FullscreenEnter + '")' 
+                backgroundImage: 'url("' + DataImage.FullscreenEnter + '")'
 
             },
 
-            onTap: onTap
+            onTap: onTap,
+            onDispose: () => {
+                for ( const type of events ) {
+                    document.removeEventListener( type, onFullScreenChange );
+                }
+            }
 
         } );
 
@@ -579,7 +594,7 @@ Widget.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
             this.paused = paused !== undefined ? paused : this.paused;
 
             this.style.backgroundImage = 'url("' + ( this.paused 
-                ? DataImage.VideoPlay 
+                ? DataImage.VideoPlay
                 : DataImage.VideoPause ) + '")';
 
         };
@@ -1248,11 +1263,17 @@ Widget.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
      */
     dispose: function () {
 
+        if ( this.mask ) {
+            this.mask.dispose();
+            if ( Array.from( this.container.children ).includes( this.mask ) ) { this.container.removeChild( this.mask ); }
+            this.mask = null;
+        }
+
         if ( this.barElement ) {
-            this.container.removeChild( this.barElement );
+            this.removeEventListener( 'control-bar-toggle', this.barElement.toggle );
+            if ( Array.from( this.container.children ).includes( this.barElement ) ) { this.container.removeChild( this.barElement ); }
             this.barElement.dispose();
             this.barElement = null;
-
         }
 
     }

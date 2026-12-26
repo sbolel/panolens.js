@@ -270,7 +270,7 @@ Media.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype 
         texture.generateMipmaps = false;
         texture.minFilter = THREE.LinearFilter;
         texture.magFilter = THREE.LinearFilter;
-        texture.format = THREE.RGBFormat;
+        texture.colorSpace = THREE.SRGBColorSpace;
         texture.center.set( 0.5, 0.5 );
 
         video.addEventListener( 'canplay', this.onWindowResize.bind( this ) );

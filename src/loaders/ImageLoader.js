@@ -1,6 +1,8 @@
 import { DataImage } from '../DataImage.js';
 import * as THREE from 'three';
 
+const pending = new WeakMap();
+
 /**
  * @module ImageLoader
  * @description Image loader with progress based on {@link https://github.com/mrdoob/three.js/blob/master/src/loaders/ImageLoader.js}
@@ -21,7 +23,7 @@ const ImageLoader = {
         // Enable cache
         THREE.Cache.enabled = true;
 
-        let cached, request, arrayBufferView, blob, urlCreator, image, reference;
+        let cached, request, urlCreator, image, reference;
 
         // Reference key
         for (let iconName in DataImage) {
@@ -34,48 +36,57 @@ const ImageLoader = {
 
         }
 
-        // Cached
-        cached = THREE.Cache.get(reference ? reference : url);
-
-        if (cached !== undefined) {
-
-            if (onLoad) {
-
-                if ( cached.complete && cached.src ) {
-                    setTimeout( function () {
-
-                        onProgress( { loaded: 1, total: 1 } );
-                        onLoad( cached );
-
-                    }, 0 );
-                } else {
-                    cached.addEventListener( 'load', function () {
-
-                        onProgress( { loaded: 1, total: 1 } );
-                        onLoad( cached );
-
-                    }, false );
-                }
-
+        const key = reference || url;
+        cached = THREE.Cache.get( key );
+        if ( cached !== undefined ) {
+            const complete = () => {
+                onProgress( { loaded: 1, total: 1 } );
+                onLoad( cached );
+            };
+            const subscribers = pending.get( cached );
+            if ( subscribers ) {
+                subscribers.push( { onLoad: complete, onError } );
+            } else if ( cached.complete && cached.src ) {
+                setTimeout( complete, 0 );
+            } else {
+                cached.addEventListener( 'load', complete, { once: true } );
+                cached.addEventListener( 'error', onError, { once: true } );
             }
-
             return cached;
-
         }
 
-        // Construct a new XMLHttpRequest
         urlCreator = window.URL || window.webkitURL;
-        image = document.createElementNS('http://www.w3.org/1999/xhtml', 'img');
+        image = document.createElementNS( 'http://www.w3.org/1999/xhtml', 'img' );
+        pending.set( image, [ { onLoad, onError } ] );
+        THREE.Cache.add( key, image );
 
-        // Add to cache
-        THREE.Cache.add(reference ? reference : url, image);
-
-        const onImageLoaded = () => {
-
-            urlCreator.revokeObjectURL(image.src);
-            onLoad(image);
-
+        // The XHR may fail before the image has a src or emits its own event.
+        const finish = ( failed, event ) => {
+            const subscribers = pending.get( image );
+            if ( !subscribers ) { return; }
+            pending.delete( image );
+            image.removeEventListener( 'load', onImageLoaded );
+            image.removeEventListener( 'error', onRequestError );
+            if ( typeof image.src === 'string' && image.src.startsWith( 'blob:' ) ) {
+                urlCreator.revokeObjectURL( image.src );
+            }
+            if ( failed && THREE.Cache.get( key ) === image ) { THREE.Cache.remove( key ); }
+            // Finish every delivery before reporting exceptions to the event loop.
+            const errors = [];
+            for ( const subscriber of subscribers ) {
+                try {
+                    if ( failed ) { subscriber.onError( event ); }
+                    else { subscriber.onLoad( image ); }
+                } catch ( error ) {
+                    errors.push( error );
+                }
+            }
+            if ( errors.length === 1 ) { throw errors[ 0 ]; }
+            if ( errors.length > 1 ) { throw new AggregateError( errors, 'Image loader callbacks failed' ); }
         };
+        const onImageLoaded = () => finish( false );
+        const onRequestError = event => finish( true, event );
+        image.addEventListener( 'error', onRequestError, false );
 
         if (url.indexOf('data:') === 0) {
 
@@ -88,16 +99,10 @@ const ImageLoader = {
 
         request = new window.XMLHttpRequest();
         request.open('GET', url, true);
-        if (process.env.npm_lifecycle_event !== 'test') {
-            /* istanbul ignore next */
-            request.onreadystatechange = function () {
-                if (this.readyState === 4 && this.status >= 400) {
-                    onError();
-                }
-            };
-        }
         request.responseType = 'arraybuffer';
-        request.addEventListener( 'error', onError );
+        for ( const event of [ 'error', 'timeout', 'abort' ] ) {
+            request.addEventListener( event, onRequestError );
+        }
         request.addEventListener( 'progress', event => {
 
             if  ( !event ) return;
@@ -112,13 +117,16 @@ const ImageLoader = {
 	
         } );
         
-        request.addEventListener( 'loadend', event => {
+        request.addEventListener( 'load', event => {
 
-            if  ( !event ) return;
-            const { currentTarget: { response } } = event;
+            const { currentTarget: { response, status } } = event;
+            if ( status >= 400 || !response ) {
+                onRequestError( event );
+                return;
+            }
 
-            arrayBufferView = new Uint8Array( response );
-            blob = new window.Blob( [ arrayBufferView ] );
+            const type = request.getResponseHeader( 'Content-Type' ) || '';
+            const blob = new window.Blob( [ response ], { type } );
 				
             image.addEventListener( 'load', onImageLoaded, false );
             image.src = urlCreator.createObjectURL( blob );

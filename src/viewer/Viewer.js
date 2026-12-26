@@ -1,17 +1,17 @@
-import { MODES, CONTROLS } from '../Constants';
-import { OrbitControls } from '../lib/controls/OrbitControls';
-import { DeviceOrientationControls } from '../lib/controls/DeviceOrientationControls';
-import { CardboardEffect } from '../lib/effects/CardboardEffect';
-import { StereoEffect } from '../lib/effects/StereoEffect';
-import { Widget } from '../widget/Widget';
-import { Reticle } from '../interface/Reticle';
-import { Infospot } from '../infospot/Infospot';
-import { DataImage } from '../DataImage';
-import { Panorama } from '../panorama/Panorama';
-import { VideoPanorama } from '../panorama/VideoPanorama';
-import { CameraPanorama } from '../panorama/CameraPanorama';
+import { MODES, CONTROLS } from '../Constants.js';
+import { OrbitControls } from '../lib/controls/OrbitControls.js';
+import { DeviceOrientationControls } from '../lib/controls/DeviceOrientationControls.js';
+import { CardboardEffect } from '../lib/effects/CardboardEffect.js';
+import { StereoEffect } from '../lib/effects/StereoEffect.js';
+import { Widget } from '../widget/Widget.js';
+import { Reticle } from '../interface/Reticle.js';
+import { Infospot } from '../infospot/Infospot.js';
+import { DataImage } from '../DataImage.js';
+import { Panorama } from '../panorama/Panorama.js';
+import { VideoPanorama } from '../panorama/VideoPanorama.js';
+import { CameraPanorama } from '../panorama/CameraPanorama.js';
 import * as THREE from 'three';
-import TWEEN from '@tweenjs/tween.js';
+import TWEEN from '../Tween.js';
 
 /**
  * @classdesc Viewer contains pre-defined scene, camera and renderer
@@ -133,10 +133,7 @@ function Viewer ( options ) {
     this.HANDLER_WINDOW_RESIZE = this.onWindowResize.bind( this );
     this.HANDLER_KEY_DOWN = this.onKeyDown.bind( this );
     this.HANDLER_KEY_UP = this.onKeyUp.bind( this );
-    this.HANDLER_TAP = this.onTap.bind( this, {
-        clientX: this.container.clientWidth / 2,
-        clientY: this.container.clientHeight / 2
-    } );
+    this.HANDLER_TAP = this.onReticleTap.bind( this );
 
     // Flag for infospot output
     this.OUTPUT_INFOSPOT = false;
@@ -332,7 +329,8 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
         }
 
         const widget = new Widget( this.container );
-        widget.addEventListener( 'panolens-viewer-handler', this.eventHandler.bind( this ) );
+        this.HANDLER_WIDGET = this.eventHandler.bind( this );
+        widget.addEventListener( 'panolens-viewer-handler', this.HANDLER_WIDGET );
         widget.addControlBar();
         array.forEach( buttonName => {
 
@@ -421,6 +419,7 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
      */
     activateWidgetItem: function ( controlIndex, mode ) {
 
+        if ( !this.widget ) { return; }
         const mainMenu = this.widget.mainMenu;
         const ControlMenuItem = mainMenu.children[ 0 ];
         const ModeMenuItem = mainMenu.children[ 1 ];
@@ -616,8 +615,12 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
         // Register mouse event and unregister reticle event
         if ( !this.options.enableReticle ) {
 
+            this.reticle.end();
             this.reticle.hide();
             this.unregisterReticleEvent();
+            const hovered = this.hoverObject;
+            this.hoverObject = undefined;
+            hovered?.dispatchEvent?.( { type: 'hoverleave' } );
             this.registerMouseAndTouchEvents();
 
         } else {
@@ -1053,9 +1056,9 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
      */
     checkSpriteInViewport: function ( sprite ) {
 
-        this.camera.matrixWorldInverse.getInverse( this.camera.matrixWorld );
+        this.camera.matrixWorldInverse.copy( this.camera.matrixWorld ).invert();
         this.cameraViewProjectionMatrix.multiplyMatrices( this.camera.projectionMatrix, this.camera.matrixWorldInverse );
-        this.cameraFrustum.setFromMatrix( this.cameraViewProjectionMatrix );
+        this.cameraFrustum.setFromProjectionMatrix( this.cameraViewProjectionMatrix );
 
         return sprite.visible && this.cameraFrustum.intersectsSprite( sprite );
 
@@ -1423,7 +1426,7 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
 
         if ( type === 'click' ) {
 
-            const { options: { autoHideInfospot, autoHideControlBar }, panorama, toggleControlBar } = this;
+            const { options: { autoHideInfospot, autoHideControlBar }, panorama } = this;
 
             if ( autoHideInfospot && panorama ) {
 
@@ -1433,7 +1436,7 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
 
             if ( autoHideControlBar ) {
 
-                toggleControlBar();
+                this.toggleControlBar();
 
             }
 
@@ -1547,8 +1550,8 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
                         this.hoverObject.dispatchEvent( { type: 'hoverenter', mouseEvent: event } );
 
                         // Start reticle timer
-                        if ( this.options.autoReticleSelect && this.options.enableReticle || this.tempEnableReticle ) {
-                            this.reticle.start( this.onTap.bind( this, event, 'click' ) );
+                        if ( this.options.autoReticleSelect && ( this.options.enableReticle || this.tempEnableReticle ) ) {
+                            this.reticle.start( this.onReticleTap.bind( this, 'click' ) );
                         }
 
                     }
@@ -1770,7 +1773,7 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
         this.control.update();
 
         this.scene.traverse( function( child ){
-            if ( child instanceof Infospot 
+            if ( child instanceof Infospot
 				&& child.element 
 				&& ( this.hoverObject === child 
 					|| child.element.style.display !== 'none' 
@@ -1900,12 +1903,18 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
      */
     updateReticleEvent: function () {
 
-        const clientX = this.container.clientWidth / 2 + this.container.offsetLeft;
-        const clientY = this.container.clientHeight / 2;
+        this.unregisterReticleEvent();
+        this.registerReticleEvent();
 
-        this.removeUpdateCallback( this.HANDLER_TAP );
-        this.HANDLER_TAP = this.onTap.bind( this, { clientX, clientY } );
-        this.addUpdateCallback( this.HANDLER_TAP );
+    },
+
+    onReticleTap: function ( type ) {
+
+        const { left, top } = this.container.getBoundingClientRect();
+        return this.onTap( {
+            clientX: left + this.container.clientWidth / 2,
+            clientY: top + this.container.clientHeight / 2
+        }, type );
 
     },
 
@@ -1951,6 +1960,11 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
         this.tweenLeftAnimation.stop();
         this.tweenUpAnimation.stop();
 
+        // A pending dwell must not activate a target after teardown.
+        this.reticle.end();
+        this.unregisterReticleEvent();
+        this.hoverObject = undefined;
+
         // Unregister dom event listeners
         this.unregisterEventListeners();
 
@@ -1982,6 +1996,7 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
         // dispose widget
         if ( this.widget ) {
 
+            this.widget.removeEventListener( 'panolens-viewer-handler', this.HANDLER_WIDGET );
             this.widget.dispose();
             this.widget = null;
 
@@ -2059,7 +2074,7 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
 
         function loadViewIndicator ( asyncEvent ) {
 
-            if ( asyncEvent.loaded === 0 ) return;
+            if ( !asyncEvent.target.responseXML ) return;
 
             const viewIndicatorDiv = asyncEvent.target.responseXML.documentElement;
             viewIndicatorDiv.style.width = scope.viewIndicatorSize + 'px';
@@ -2077,8 +2092,8 @@ Viewer.prototype = Object.assign( Object.create( THREE.EventDispatcher.prototype
             const setIndicatorD = function () {
 
                 scope.radius = scope.viewIndicatorSize * 0.225;
-                scope.currentPanoAngle = scope.camera.rotation.y - THREE.Math.degToRad( 90 );
-                scope.fovAngle = THREE.Math.degToRad( scope.camera.fov ) ;
+                scope.currentPanoAngle = scope.camera.rotation.y - THREE.MathUtils.degToRad( 90 );
+                scope.fovAngle = THREE.MathUtils.degToRad( scope.camera.fov ) ;
                 scope.leftAngle = -scope.currentPanoAngle - scope.fovAngle / 2;
                 scope.rightAngle = -scope.currentPanoAngle + scope.fovAngle / 2;
                 scope.leftX = scope.radius * Math.cos( scope.leftAngle );
